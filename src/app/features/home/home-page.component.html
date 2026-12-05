@@ -1,0 +1,125 @@
+<div class="card mb-3 header hero">
+  <div class="container hero-banner">
+    <div class="banner">
+      <div class="banner-tint">
+        <h1>Top Therapists in Chennai to Support Your Emotional Well-Being</h1>
+        <p class="para-text">
+          At Phoenix Psychological Services, we offer expert care through personalized online and
+          offline therapy. Achieve a balanced and resilient life because your well-being matters to
+          us!🌟🌈
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="row g-0 split">
+    <div class="col-lg-5 order-lg-last">
+      <img
+        src="assets/images/home/uma-maheswari.webp"
+        class="split-art portrait"
+        alt="Uma Maheswari"
+      />
+    </div>
+    <div class="col-lg-7">
+      <h2 class="card-title intro-heading">Psychological Counselor at Chennai</h2>
+      <p class="card-text para-text">
+        🌟 Hello, I'm <b>Uma Maheswari</b>, Certified Psychological Counselor, Therapist, and
+        Cognitive Hypnotic Psychotherapist based in Chennai, India. I am deeply committed to
+        supporting your mental well-being and helping you lead a healthier, happier life.
+      </p>
+      <hr class="divider" />
+      @for (highlight of highlights; track highlight) {
+        <p>{{ highlight }}</p>
+      }
+      <a routerLink="/about" class="btn customButton">Read More</a>
+    </div>
+  </div>
+</div>
+
+<section class="container wide">
+  <div class="card customCard">
+    <div class="card-body">
+      <div class="row g-4 young-minds">
+        <div class="col-md-6">
+          <h2><b>Empowering young minds for better future</b></h2>
+          <p class="para-text">
+            A transformative counselling journey, fostering self-discovery, resilience, and
+            confidence. We navigate challenges through tailored guidance and open dialogue, we
+            unlock potential, instill coping skills, and nurture a positive mindset 🌈🌟.
+          </p>
+          <app-booking-button [url]="site.calendly.youngMinds" />
+        </div>
+        <div class="col-md-6 text-center">
+          <img class="young-art" src="assets/images/home/young-minds.webp" alt="" loading="lazy" />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container wide text-center">
+  <div class="stats">
+    <div class="row">
+      @for (stat of stats; track stat.label) {
+        <div class="col-6 col-lg-3">
+          <i class="bi count" [class]="stat.icon" aria-hidden="true"></i>
+          <h4>{{ stat.value }}</h4>
+          <p>{{ stat.label }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="container wide">
+  <div class="text-center process-heading">
+    <h3><b>How we work</b></h3>
+  </div>
+  <ol class="stepper">
+    @for (step of steps; track step) {
+      <li class="step" [class.completed]="!$last">
+        <span class="step-counter">{{ $index + 1 }}</span>
+        <p class="step-name">{{ step }}</p>
+      </li>
+    }
+  </ol>
+</section>
+
+<section class="container wide">
+  <div class="row offerings">
+    <div class="text-center">
+      <h4>
+        <b>What we do <br />For You</b>
+      </h4>
+    </div>
+    @for (offering of offerings; track offering.image) {
+      <div class="col-sm-6 col-lg-4">
+        <div class="card customCard offering-card">
+          <div class="card-body offering">
+            <h3>
+              <b>{{ offering.title }}</b>
+            </h3>
+            <img
+              [src]="'assets/images/' + offering.image + '.webp'"
+              [style.width]="offering.width"
+              class="offering-art"
+              alt=""
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+<section class="container wide">
+  <div class="text-center">
+    <h2>Client Reviews</h2>
+  </div>
+  <div class="container">
+    <!-- Filled in by the Elfsight script. -->
+    <div [class]="site.elfsightWidgetClass"></div>
+  </div>
+</section>
+
+<app-faq-list [faqs]="faqs" />

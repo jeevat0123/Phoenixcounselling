@@ -1,0 +1,32 @@
+@for (block of blocks(); track $index) {
+  @switch (block.kind) {
+    @case ('heading') {
+      <h4>{{ block.text }}</h4>
+    }
+    @case ('paragraph') {
+      <p class="para-text">
+        @for (run of block.content; track $index) {
+          @if (isText(run)) {
+            {{ run }}
+          } @else {
+            <strong>{{ run.strong }}</strong>
+          }
+        }
+      </p>
+    }
+    @case ('list') {
+      <ul [class.para-text]="block.items[0]?.title">
+        @for (item of block.items; track item.text) {
+          <li>
+            @if (item.title) {
+              <strong>{{ item.title }}</strong>
+              <p>{{ item.text }}</p>
+            } @else {
+              <p class="para-text">{{ item.text }}</p>
+            }
+          </li>
+        }
+      </ul>
+    }
+  }
+}

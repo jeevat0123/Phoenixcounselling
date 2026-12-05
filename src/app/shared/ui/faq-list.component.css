@@ -1,0 +1,34 @@
+:host {
+  display: block;
+}
+
+.faq {
+  padding-bottom: var(--space-section);
+}
+
+.faq-heading {
+  font-size: var(--font-title);
+  font-weight: bolder;
+  text-align: center;
+}
+
+.faq-question {
+  width: 100%;
+  max-width: 48rem;
+  min-height: 44px;
+  border: 2px solid var(--color-sage);
+  border-radius: 15px;
+}
+
+.faq-icon {
+  color: var(--color-primary);
+  font-weight: bolder;
+}
+
+.faq-answer {
+  max-width: 48rem;
+  margin: 0.5rem auto 0;
+  text-align: left;
+  border: 2px dotted var(--color-faq-border);
+  background-color: var(--color-sage-soft);
+}

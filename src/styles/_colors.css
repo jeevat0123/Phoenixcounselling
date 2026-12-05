@@ -1,0 +1,32 @@
+/* The colour palette. Every colour used by the site is defined here and nowhere else. */
+:root {
+  /* Brand */
+  --color-primary: #e27a11;
+  --color-sage: #bbd5b9;
+  --color-sage-soft: #c1d9c0;
+  --color-green: rgb(44, 112, 44);
+  --color-green-dark: #40663d;
+
+  /* Backgrounds */
+  --color-page: rgb(255, 245, 233);
+  --color-card: antiquewhite;
+  --color-banner-tint: #fbd9ac21;
+
+  /* Text */
+  --color-text: black;
+  --color-text-muted: #999;
+  --color-text-inverse: white;
+
+  /* Lines and shadows */
+  --color-line: #ccc;
+  --color-shadow: #999;
+
+  /* Status and decoration */
+  --color-success-line: #4bb543;
+  --color-faq-border: green;
+  --color-check: #4caf50;
+  --color-check-background: #c8e6c9;
+
+  /* Third-party brands */
+  --color-whatsapp: #25d366;
+}

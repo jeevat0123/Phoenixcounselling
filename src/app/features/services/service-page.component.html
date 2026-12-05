@@ -1,0 +1,44 @@
+@let content = service();
+
+<app-page-banner [heading]="content.title" [text]="content.bannerText" />
+
+<div class="row g-0 split">
+  <div class="col-lg-5 order-lg-last">
+    <img [src]="content.image" class="split-art" [alt]="content.title" />
+  </div>
+  <div class="col-lg-7">
+    <h2 class="card-title intro-heading">{{ content.title }}</h2>
+    <p class="card-text para-text"><strong>at Chennai</strong></p>
+    <p class="para-text">{{ content.intro }}</p>
+  </div>
+</div>
+
+<section class="container section">
+  <h2>
+    <strong class="heading-strong">What happens in {{ content.title }}?</strong>
+  </h2>
+  <p class="para-text">{{ content.whatHappens }}</p>
+</section>
+
+<section class="container section">
+  <h3>
+    <svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true">
+      <path
+        class="check-background"
+        d="M44,24c0,11.045-8.955,20-20,20S4,35.045,4,24S12.955,4,24,4S44,12.955,44,24z"
+      />
+      <path
+        class="check-mark"
+        d="M34.586,14.586l-13.57,13.586l-5.602-5.586l-2.828,2.828l8.434,8.414l16.395-16.414L34.586,14.586z"
+      />
+    </svg>
+    <strong class="heading-strong">Benefits of {{ content.title }}:</strong>
+  </h3>
+  <app-benefit-list [blocks]="content.benefits" />
+</section>
+
+<div class="container booking">
+  <app-booking-button />
+</div>
+
+<app-faq-list [faqs]="content.faqs" />

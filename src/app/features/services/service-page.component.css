@@ -1,0 +1,30 @@
+.intro-heading {
+  font-size: clamp(1.625rem, 1.2rem + 1.8vw, 2.5rem);
+}
+
+.section {
+  padding-block: 0.5rem;
+}
+
+@media (min-width: 992px) {
+  .section {
+    max-width: 90%;
+  }
+}
+
+.heading-strong {
+  color: var(--color-text);
+}
+
+.booking {
+  padding-block: 1rem;
+  text-align: center;
+}
+
+.check-background {
+  fill: var(--color-check-background);
+}
+
+.check-mark {
+  fill: var(--color-check);
+}

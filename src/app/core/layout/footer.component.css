@@ -1,0 +1,82 @@
+:host {
+  display: block;
+}
+
+.footer {
+  background: url('/assets/images/layout/footer-background.webp') center / cover no-repeat;
+}
+
+.contact-heading {
+  font-weight: bolder;
+  text-decoration: underline;
+}
+
+.logo {
+  width: clamp(9rem, 40vw, 12rem);
+  height: auto;
+}
+
+.contacts {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.contact-link {
+  max-width: 100%;
+  padding-block: 0.4rem;
+  color: var(--color-text);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+/* The header has no room for the registration number on phones. */
+.msme {
+  margin-bottom: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+@media (min-width: 576px) {
+  .msme {
+    display: none;
+  }
+}
+
+.social {
+  display: flex;
+  justify-content: center;
+  gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .contacts {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 1.5rem;
+  }
+}
+
+.accent {
+  color: var(--color-primary);
+}
+
+.address {
+  margin-bottom: 0.5rem;
+  color: var(--color-text);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.social-icon {
+  font-size: 30px;
+}
+
+.footer-art {
+  width: 100%;
+  height: auto;
+}

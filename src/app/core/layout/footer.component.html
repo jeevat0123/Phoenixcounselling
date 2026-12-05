@@ -1,0 +1,36 @@
+<footer class="footer">
+  <div class="text-center px-3">
+    <img
+      src="assets/images/brand/logo.webp"
+      class="logo"
+      alt="Phoenix Psychological Services"
+      loading="lazy"
+    />
+    <br /><br />
+    <h2 class="contact-heading">Contact Us</h2>
+    <p class="contacts">
+      @for (phone of site.phones; track phone) {
+        <a class="contact-link" [href]="'tel:' + phone.replace(' ', '')"
+          ><i class="bi bi-telephone-fill accent" aria-hidden="true"></i> {{ phone }}</a
+        >
+      }
+      <a class="contact-link" [href]="'mailto:' + site.email"
+        ><i class="bi bi-envelope-fill accent" aria-hidden="true"></i> {{ site.email }}</a
+      >
+    </p>
+    <address class="address">
+      @for (line of site.addressLines; track line) {
+        {{ line }}<br />
+      }
+    </address>
+    <p class="msme">{{ site.msme }}</p>
+    <div class="social">
+      @for (link of site.social; track link.url) {
+        <a [href]="link.url" [attr.aria-label]="link.label"
+          ><i class="bi accent social-icon" [class]="link.icon" aria-hidden="true"></i
+        ></a>
+      }
+    </div>
+  </div>
+  <img src="assets/images/layout/footer.webp" class="footer-art" alt="" loading="lazy" />
+</footer>

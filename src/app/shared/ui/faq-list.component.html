@@ -1,0 +1,27 @@
+<section class="container wide faq">
+  <h2 class="faq-heading">Frequently Asked Questions</h2>
+  <div class="text-center mt-4">
+    @for (faq of faqs(); track faq.question) {
+      <div>
+        <p class="mb-0">
+          <button
+            type="button"
+            class="btn mt-2 faq-question"
+            data-bs-toggle="collapse"
+            [attr.data-bs-target]="'#faq-' + $index"
+            [attr.aria-controls]="'faq-' + $index"
+            aria-expanded="false"
+          >
+            <i class="bi bi-box-arrow-down faq-icon" aria-hidden="true"></i>
+            {{ faq.question }}
+          </button>
+        </p>
+        <div class="collapse" [id]="'faq-' + $index">
+          <div class="card card-body faq-answer">
+            <p>{{ faq.answer }}</p>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</section>

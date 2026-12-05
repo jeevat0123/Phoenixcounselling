@@ -1,49 +1,35 @@
-name: Deploy Angular to GoDaddy
+name: Deploy to GoDaddy
 
 on:
   push:
-    branches:
-      - angualr-migration # Trigger on push to the angular-migration branch
+    branches: [main]
+  pull_request:
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check secret
-        run: |
-          echo "Secret is being used in an environment variable"
-          # Set the secret to an environment variable and echo it in a safe way
-          export TES_SECRET="${{ secrets.TES }}"
-          echo "My secret value is set to TES_SECRET, but not displayed here"
-          # You can now safely use TES_SECRET in your build or other steps
+      - uses: actions/checkout@v4
 
-      - name: Checkout repository
-        uses: actions/checkout@v2
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v2
+      - uses: actions/setup-node@v4
         with:
-          node-version: "20" # Specify your desired Node.js version
+          node-version-file: .nvmrc
+          cache: npm
 
-      - name: Install dependencies
-        run: npm ci # install node module for production
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run test:ci
+      - run: npm run build
 
-      - name: Build Angular app
-        run: npm run build # Build the Angular app for production
-
-      - name: Set up SSH Agent
-        run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.KEY }}" > ~/.ssh/id_rsa
-          chmod 600 ~/.ssh/id_rsa
-          eval $(ssh-agent -s)
-          echo "${{ secrets.SSH_PASS_PHRASE }}" | ssh-add ~/.ssh/id_rsa
-
-      - name: deploy to godaddy
+      - name: Deploy to GoDaddy
+        if: github.event_name == 'push'
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.HOST }}
           username: ${{ secrets.USERNAME }}
           port: ${{ secrets.PORT }}
-          source: "./dist/phoenix/"
-          target: "~/public_html/"
+          key: ${{ secrets.KEY }}
+          passphrase: ${{ secrets.SSH_PASS_PHRASE }}
+          source: './dist/phoenix/'
+          target: '~/public_html/'

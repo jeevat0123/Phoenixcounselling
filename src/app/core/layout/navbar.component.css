@@ -1,0 +1,99 @@
+:host {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  display: block;
+}
+
+.site-navbar {
+  background-color: var(--color-page);
+}
+
+.bar {
+  flex-wrap: nowrap;
+  gap: 0.75rem;
+}
+
+.identity {
+  flex: none;
+  text-align: center;
+}
+
+.brand {
+  margin: 0;
+  padding: 0;
+}
+
+.logo {
+  width: clamp(5.5rem, 28vw, 10rem);
+  height: auto;
+}
+
+.msme {
+  display: none;
+  padding: 1px 6px;
+  background-color: var(--color-sage);
+  color: var(--color-text);
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.links {
+  display: none;
+  align-items: center;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.links .nav-link {
+  color: var(--color-text);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.menu-toggle {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.25rem 0.5rem;
+}
+
+.sidebar {
+  --bs-offcanvas-width: min(85vw, 360px);
+
+  padding: 1rem;
+  border-radius: 20px 0 0 20px;
+  background-color: var(--color-page);
+}
+
+.sidebar-logo {
+  width: 8rem;
+  height: auto;
+}
+
+.sidebar .nav-link {
+  color: var(--color-text);
+  padding-block: 0.75rem;
+}
+
+@media (min-width: 576px) {
+  .msme {
+    display: block;
+  }
+}
+
+/* From 992px the links fit in the bar and the side menu is no longer needed. */
+@media (min-width: 992px) {
+  .links {
+    display: flex;
+  }
+
+  .menu-toggle {
+    display: none;
+  }
+}

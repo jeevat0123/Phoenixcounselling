@@ -1,15 +1,20 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { NavbarComponent } from "./components/navbar/navbar.component";
-import { FooterComponent } from "./components/footer/footer.component";
+import { FooterComponent } from './core/layout/footer.component';
+import { NavbarComponent } from './core/layout/navbar.component';
+import { WhatsappButtonComponent } from './core/layout/whatsapp-button.component';
 
 @Component({
   selector: 'app-root',
-  standalone: true,
-  imports: [RouterOutlet, NavbarComponent, FooterComponent],
-  templateUrl: './app.component.html',
-  styleUrl: './app.component.css'
+  imports: [RouterOutlet, NavbarComponent, FooterComponent, WhatsappButtonComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <app-navbar />
+    <main>
+      <router-outlet />
+    </main>
+    <app-footer />
+    <app-whatsapp-button />
+  `,
 })
-export class AppComponent {
-  title = 'Phoenix';
-}
+export class AppComponent {}

@@ -1,0 +1,156 @@
+.hero {
+  padding-top: 2%;
+  border: none;
+  background-color: var(--color-page);
+}
+
+.hero-banner {
+  max-width: 100%;
+  padding: clamp(1rem, 5vw, 6%);
+}
+
+.intro-heading {
+  font-size: clamp(1.625rem, 1.2rem + 1.8vw, 2.5rem);
+}
+
+.portrait {
+  width: min(70%, 18rem);
+}
+
+.divider {
+  color: var(--color-green);
+}
+
+.young-minds {
+  align-items: center;
+  padding: clamp(0.25rem, 2vw, 2rem);
+}
+
+.young-art {
+  width: min(100%, 28rem);
+  height: auto;
+}
+
+.stats {
+  padding: 12px;
+  border-radius: 20px;
+  background-color: var(--color-sage-soft);
+}
+
+.stats h4 {
+  margin-top: 0.5rem;
+}
+
+.count {
+  color: var(--color-primary);
+  font-size: clamp(2.25rem, 6vw, 3rem);
+}
+
+.process-heading,
+.offerings {
+  padding-top: var(--space-section);
+}
+
+/* "How we work": a vertical list on phones, a horizontal stepper from 576px. */
+.stepper {
+  display: flex;
+  flex-direction: column;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 1.5rem;
+}
+
+.step-counter {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+.step-name {
+  margin: 0;
+}
+
+/* The line leading to the next step. */
+.step:not(:last-child)::after {
+  position: absolute;
+  top: 40px;
+  bottom: 0;
+  left: 19px;
+  border-left: 2px solid var(--color-line);
+  content: '';
+}
+
+.step.completed::after {
+  border-color: var(--color-success-line);
+}
+
+@media (min-width: 576px) {
+  .stepper {
+    flex-direction: row;
+  }
+
+  .step {
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0 0.25rem;
+    text-align: center;
+  }
+
+  .step:not(:last-child)::after {
+    top: 19px;
+    right: -50%;
+    bottom: auto;
+    left: 50%;
+    border-top: 2px solid var(--color-line);
+    border-left: 0;
+  }
+
+  .step.completed::after {
+    border-color: var(--color-success-line);
+  }
+}
+
+.offerings > [class*='col-'] {
+  display: flex;
+}
+
+.offering-card {
+  width: 100%;
+}
+
+.offering {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(1.25rem, 3vw, 2.25rem) clamp(1.25rem, 3vw, 2.25rem) 0;
+}
+
+.offering h3 {
+  align-self: flex-start;
+  margin-bottom: 0;
+}
+
+/* Pushes every illustration to the bottom so that cards in a row line up. */
+.offering-art {
+  height: auto;
+  margin-top: auto;
+  padding-top: 1rem;
+}
