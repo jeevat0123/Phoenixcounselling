@@ -7,6 +7,7 @@ from alembic import context
 from sqlalchemy import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
+import app.audit.models  # noqa: F401  (registers its tables)
 from app.core.config import load_settings
 from app.core.database import secure_sqlite_file
 from app.core.models import Base

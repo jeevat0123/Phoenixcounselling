@@ -5,13 +5,16 @@ FastAPI, async SQLAlchemy 2, SQLite (`aiosqlite`), Alembic. All routes are under
 ```
 admin-api/
   app/
-    main.py            create_app(): settings, database, middleware, routers
+    main.py            create_app(): settings, keys, database, middleware, routers
+    cli.py             command line: uv run phoenix-admin
     core/
       config.py        ADMIN_* settings, validated at start-up
       database.py      engine, SQLite pragmas, private database file, get_session()
       models.py        Base, naming convention, UUID and timestamp mixins, UTCDateTime
       middleware.py    security headers, request id, generic 500 responses
       errors.py        validation errors that do not echo input
+      crypto.py        field encryption and the EncryptedText column type
+    audit/             the append-only access log and record()
     health/router.py   /api/health/live and /api/health/ready
     ai/                empty: the only place future AI calls may live
   migrations/          Alembic, batch mode
@@ -34,7 +37,10 @@ and `router.py` (thin HTTP layer).
 | `ADMIN_SESSION_IDLE_MINUTES` | `15`                                          | used from step 3                        |
 | `ADMIN_SESSION_MAX_HOURS`    | `12`                                          | used from step 3                        |
 
-The keys are validated now; encryption itself arrives in step 2.
+How keys are used and rotated: [security.md](security.md). The keyring is process-wide, set by
+`create_app()`, because column types cannot reach the application.
+
+The project is installed as a package (`uv_build`) so that `uv run phoenix-admin` works.
 
 ## Safety behaviour
 
@@ -53,6 +59,8 @@ The keys are validated now; encryption itself arrives in step 2.
 - Migrations connect **without** the foreign-key pragma, because rebuilding a table in SQLite
   batch mode would otherwise cascade-delete related rows.
 - Use portable column types only; a move to PostgreSQL is planned.
+- Each new `models.py` must be imported in `migrations/env.py`; a test checks that models and
+  migrations match.
 
 ## API docs page
 

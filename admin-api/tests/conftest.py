@@ -1,6 +1,6 @@
 import base64
 import os
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator, Callable, Iterator
 from pathlib import Path
 from typing import Any
 
@@ -8,6 +8,7 @@ import pytest
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
+from app.core import crypto
 from app.core.config import Settings
 from app.main import create_app
 
@@ -28,6 +29,14 @@ def isolated_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     for name in list(os.environ):
         if name.startswith("ADMIN_"):
             monkeypatch.delenv(name)
+
+
+@pytest.fixture(autouse=True)
+def unconfigured_encryption() -> Iterator[None]:
+    """The keyring is process-wide: no test may rely on another having set it."""
+    crypto.configure(None)
+    yield
+    crypto.configure(None)
 
 
 @pytest.fixture

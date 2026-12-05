@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI
 
+from app.core import crypto
 from app.core.config import Settings, load_settings
 from app.core.database import Database
 from app.core.errors import register_error_handlers
@@ -14,6 +15,7 @@ from app.health.router import router as health_router
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or load_settings()
+    crypto.configure(crypto.Keyring.from_settings(settings))
     database = Database(settings.database_url)
 
     @asynccontextmanager

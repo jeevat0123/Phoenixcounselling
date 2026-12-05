@@ -6,17 +6,28 @@ requires-python = ">=3.13,<3.14"
 dependencies = [
     "aiosqlite",
     "alembic",
+    "cryptography",
     "fastapi",
     "pydantic-settings",
     "sqlalchemy[asyncio]",
+    "typer>=0.29.3",
     "uvicorn[standard]",
 ]
 
 [dependency-groups]
 dev = ["anyio", "httpx", "mypy", "pytest", "pytest-cov", "ruff"]
 
-[tool.uv]
-package = false
+[project.scripts]
+phoenix-admin = "app.cli:cli"
+
+# Needed only so that `uv run phoenix-admin` works.
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "app"
+module-root = ""
 
 [tool.ruff]
 line-length = 100
