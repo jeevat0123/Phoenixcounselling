@@ -14,6 +14,7 @@ from app.core.database import Database
 from app.core.errors import register_error_handlers
 from app.core.middleware import DOCS_PATH, SecurityMiddleware
 from app.health.router import router as health_router
+from app.therapy.router import router as therapy_router
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -44,5 +45,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api.include_router(health_router)
     api.include_router(auth_router)
     api.include_router(clients_router)
+    api.include_router(therapy_router)
     app.include_router(api)
     return app

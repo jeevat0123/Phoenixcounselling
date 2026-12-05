@@ -24,11 +24,22 @@ Every table has a UUID `id`, `created_at` and `updated_at` (UTC). **Encrypted** 
 | `ai_consent`, `ai_consent_at`, `ai_consent_scope`         | Dated when given, cleared when withdrawn. Not encrypted: no clinical detail in the scope |
 | `created_by_id`                                           | The user who made the file                                                               |
 
-Tables that belong to a client (from step 5) must delete with it (`ON DELETE CASCADE`).
+Tables that belong to a client must delete with it (`ON DELETE CASCADE`).
 
 ### counters
 
 `name`, `value`: the last client code number handed out.
+
+## Sessions and notes
+
+| Table              | Columns                                                                                                                                                                                              |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `therapy_sessions` | `client_id`, `starts_at`, `duration_minutes`, `mode`, `attendance`, `session_number` (unique per client), `external_ref` (for Calendly later)                                                        |
+| `session_notes`    | `therapy_session_id` (one each), `client_shared`, `observations`, `interventions`, `plan_homework` (all encrypted), `risk_concern`, `status`, `version`, `signed_at`, `signed_by_id`, `ai_generated` |
+| `note_addenda`     | `session_note_id`, `body` (encrypted), `created_by_id`                                                                                                                                               |
+
+Triggers (migration `0005`) reject changing, deleting or replacing a signed note or an addendum,
+and deleting a session whose note is signed. Deleting the whole client file removes them all.
 
 ## Accounts
 

@@ -1,7 +1,7 @@
 """Writing to the access log."""
 
 import uuid
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Self
 
@@ -43,6 +43,17 @@ def _checked_detail(detail: Mapping[str, DetailValue]) -> dict[str, DetailValue]
     if too_long or len(detail) > MAX_DETAIL_ENTRIES:
         raise ValueError("audit detail may hold only a few short values")
     return dict(detail)
+
+
+def field_names(names: Iterable[str]) -> dict[str, DetailValue]:
+    """Which fields changed (never their values), split to fit the log's size limits."""
+    chunks: list[str] = []
+    for name in sorted(names):
+        if chunks and len(chunks[-1]) + len(name) + 1 <= MAX_DETAIL_LENGTH:
+            chunks[-1] += f",{name}"
+        else:
+            chunks.append(name)
+    return {f"fields_{number}": chunk for number, chunk in enumerate(chunks, start=1)}
 
 
 async def record(

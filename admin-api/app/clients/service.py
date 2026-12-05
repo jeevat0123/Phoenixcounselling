@@ -1,30 +1,19 @@
 """Rules for client files. Every function checks who is asking and writes the access log."""
 
 import uuid
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
 
 from sqlalchemy import ColumnElement, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.audit.models import AuditAction
-from app.audit.service import MAX_DETAIL_LENGTH, DetailValue, RequestInfo, record
+from app.audit.service import DetailValue, RequestInfo, field_names, record
 from app.auth.models import User
 from app.auth.permissions import Permission, require
 from app.clients.models import CODE_COUNTER, Client, ClientStatus, Counter
 from app.clients.schemas import ClientCreate, ClientUpdate
 from app.core import clock
 from app.core.errors import AppError
-
-
-def _field_names(names: Iterable[str]) -> dict[str, DetailValue]:
-    """Which fields changed (never their values), split to fit the log's size limits."""
-    chunks: list[str] = []
-    for name in sorted(names):
-        if chunks and len(chunks[-1]) + len(name) + 1 <= MAX_DETAIL_LENGTH:
-            chunks[-1] += f",{name}"
-        else:
-            chunks.append(name)
-    return {f"fields_{number}": chunk for number, chunk in enumerate(chunks, start=1)}
 
 
 async def _log(
@@ -159,7 +148,7 @@ async def update_client(
     _apply_consent(client, had_consent)
     changed = [name for name, value in before.items() if getattr(client, name) != value]
     if changed:
-        await _log(db, AuditAction.CLIENT_UPDATED, user, client, request, _field_names(changed))
+        await _log(db, AuditAction.CLIENT_UPDATED, user, client, request, field_names(changed))
     # Sending a client's details back is a read even when nothing changed.
     else:
         await _log(db, AuditAction.CLIENT_VIEWED, user, client, request)

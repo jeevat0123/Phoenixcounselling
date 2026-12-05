@@ -40,6 +40,8 @@ select = ["ASYNC", "B", "E", "F", "I", "RUF", "S", "SIM", "UP", "W"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106"]
+# Triggers are fixed text with no outside input.
+"migrations/**" = ["S608"]
 
 [tool.mypy]
 strict = true

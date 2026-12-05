@@ -102,7 +102,14 @@ Table `audit_events`, written only through `app.audit.service.record()`.
   cannot recognise clinical text: never pass it in.
 
 Logged so far: sign-ins and failures, logout, authenticator and trusted-device changes, password
-changes, account changes, and every opening or change of a client file. Notes follow in step 5.
+changes, account changes, every opening or change of a client file, and every note opened, saved,
+signed or added to.
+
+## Signed notes
+
+Signing locks a note. The service refuses changes, and database triggers refuse them too. Later
+corrections are addenda, which can only be added. The admin's hard delete of a client is the one
+way signed notes are removed.
 
 ## Limits of these protections
 
@@ -119,8 +126,8 @@ changes, account changes, and every opening or change of a client file. Notes fo
   numbers are not printed or saved in server logs.
 - The triggers stop the application and ordinary SQL. Someone who can edit the database file can
   drop them first.
-- A migration that rebuilds `audit_events` (Alembic batch mode) removes its triggers; it must
-  create them again. `alembic downgrade` past revision `0002` deletes the log.
+- A migration that rebuilds `audit_events`, `therapy_sessions`, `session_notes` or `note_addenda`
+  (Alembic batch mode) removes their triggers; it must create them again. `alembic downgrade` past revision `0002` deletes the log.
 - An encrypted value is not tied to its row. Someone with write access to the database could move
   it to another record without detection.
 - Encryption does not protect against someone who has both the running machine and `.env`.

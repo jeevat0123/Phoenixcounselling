@@ -19,7 +19,7 @@ TRIGGERS = (
     f"CREATE TRIGGER audit_events_no_update BEFORE UPDATE ON audit_events {REJECT}",
     f"CREATE TRIGGER audit_events_no_delete BEFORE DELETE ON audit_events {REJECT}",
     # INSERT OR REPLACE would otherwise overwrite a row without firing the delete trigger.
-    "CREATE TRIGGER audit_events_no_replace BEFORE INSERT ON audit_events "  # noqa: S608
+    "CREATE TRIGGER audit_events_no_replace BEFORE INSERT ON audit_events "
     f"WHEN EXISTS (SELECT 1 FROM audit_events WHERE id = NEW.id) {REJECT}",
 )
 
