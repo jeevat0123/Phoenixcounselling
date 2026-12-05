@@ -1,0 +1,42 @@
+[project]
+name = "phoenix-admin-api"
+version = "0.1.0"
+description = "Private client records API for Phoenix Psychological Services"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "aiosqlite",
+    "alembic",
+    "fastapi",
+    "pydantic-settings",
+    "sqlalchemy[asyncio]",
+    "uvicorn[standard]",
+]
+
+[dependency-groups]
+dev = ["anyio", "httpx", "mypy", "pytest", "pytest-cov", "ruff"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["ASYNC", "B", "E", "F", "I", "RUF", "S", "SIM", "UP", "W"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "--cov=app --cov-report=term-missing"
+filterwarnings = ["error"]
+
+[tool.coverage.report]
+fail_under = 85

@@ -1,0 +1,60 @@
+# Admin backend architecture
+
+FastAPI, async SQLAlchemy 2, SQLite (`aiosqlite`), Alembic. All routes are under `/api`.
+
+```
+admin-api/
+  app/
+    main.py            create_app(): settings, database, middleware, routers
+    core/
+      config.py        ADMIN_* settings, validated at start-up
+      database.py      engine, SQLite pragmas, private database file, get_session()
+      models.py        Base, naming convention, UUID and timestamp mixins, UTCDateTime
+      middleware.py    security headers, request id, generic 500 responses
+      errors.py        validation errors that do not echo input
+    health/router.py   /api/health/live and /api/health/ready
+    ai/                empty: the only place future AI calls may live
+  migrations/          Alembic, batch mode
+  tests/
+  data/                the SQLite file (git-ignored)
+```
+
+Later areas each have `models.py`, `schemas.py`, `service.py` (business rules and access checks)
+and `router.py` (thin HTTP layer).
+
+## Settings
+
+| Variable                     | Default                                       | Notes                                   |
+| ---------------------------- | --------------------------------------------- | --------------------------------------- |
+| `ADMIN_ENVIRONMENT`          | `production`                                  | `local` enables API docs and drops HSTS |
+| `ADMIN_DATABASE_URL`         | `sqlite+aiosqlite:///./data/phoenix-admin.db` |                                         |
+| `ADMIN_COOKIE_SECURE`        | `true`                                        | may be `false` only when `local`        |
+| `ADMIN_DATA_KEYS`            | required                                      | JSON of key id to base64 32-byte key    |
+| `ADMIN_ACTIVE_KEY_ID`        | required                                      | must name a key above                   |
+| `ADMIN_SESSION_IDLE_MINUTES` | `15`                                          | used from step 3                        |
+| `ADMIN_SESSION_MAX_HOURS`    | `12`                                          | used from step 3                        |
+
+The keys are validated now; encryption itself arrives in step 2.
+
+## Safety behaviour
+
+- Every response carries the security headers in `core/middleware.py`; HSTS outside `local`.
+- Unexpected errors return `{"detail": "Something went wrong."}`. The log records the error type,
+  request id and traceback, but not the exception message, which could contain submitted values.
+- Validation errors list the field and error type, never the submitted value.
+- SQL parameters are hidden from database errors (`hide_parameters`).
+- `/api/health/ready` returns 503 without details if the database cannot be reached.
+
+## Database
+
+- Pragmas on every connection: foreign keys on, WAL, 5 s busy timeout, `synchronous=NORMAL`.
+- The database file is created with mode `0600`.
+- Times are stored in UTC through `UTCDateTime`, which rejects times without a timezone.
+- Migrations connect **without** the foreign-key pragma, because rebuilding a table in SQLite
+  batch mode would otherwise cascade-delete related rows.
+- Use portable column types only; a move to PostgreSQL is planned.
+
+## Known limitation
+
+In `local`, `/api/openapi.json` works but the Swagger page at `/api/docs` stays blank: the
+required Content Security Policy blocks its scripts. The policy has not been relaxed.

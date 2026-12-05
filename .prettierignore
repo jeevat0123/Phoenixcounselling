@@ -2,3 +2,10 @@ dist
 .angular
 node_modules
 package-lock.json
+admin-api/.venv
+admin-api/data
+admin-api/.pytest_cache
+admin-api/.mypy_cache
+admin-api/.ruff_cache
+admin-web/dist
+admin-web/.angular

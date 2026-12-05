@@ -5,6 +5,13 @@ There is no backend or database.
 
 Read [docs/README.md](docs/README.md) first; it says which document covers what.
 
+## Admin app
+
+`admin-api/` is a private client records API (FastAPI). Read
+[docs/admin/README.md](docs/admin/README.md) and [docs/admin/plan.md](docs/admin/plan.md) before
+changing it. Never use real client data, and never log or commit secrets or clinical text.
+Checks, from `admin-api/`: `uv run ruff check .` · `uv run mypy app` · `uv run pytest`
+
 ## Commands (Node 22, see `.nvmrc`)
 
 `npm start` · `npm run build` · `npm run test:ci` · `npm run lint` · `npm run format`

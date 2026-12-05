@@ -15,6 +15,10 @@ is no backend, database or login. Booking, reviews, chat and analytics are third
 | [deployment.md](deployment.md)             | release the site, or understand the server                |
 | [history-and-todo.md](history-and-todo.md) | know why things are this way and what is still unfinished |
 
+## Admin app
+
+The private client records app has its own documents: [admin/README.md](admin/README.md).
+
 ## Quick facts
 
 | Item         | Value                                                      |

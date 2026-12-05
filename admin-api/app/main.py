@@ -1,0 +1,40 @@
+"""Application factory. Run with: uvicorn app.main:create_app --factory"""
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import APIRouter, FastAPI
+
+from app.core.config import Settings, load_settings
+from app.core.database import Database
+from app.core.errors import register_error_handlers
+from app.core.middleware import SecurityMiddleware
+from app.health.router import router as health_router
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or load_settings()
+    database = Database(settings.database_url)
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        yield
+        await database.dispose()
+
+    app = FastAPI(
+        title="Phoenix admin API",
+        lifespan=lifespan,
+        docs_url="/api/docs" if settings.is_local else None,
+        openapi_url="/api/openapi.json" if settings.is_local else None,
+        redoc_url=None,
+        swagger_ui_oauth2_redirect_url=None,
+    )
+    app.state.settings = settings
+    app.state.database = database
+    app.add_middleware(SecurityMiddleware, hsts=not settings.is_local)
+    register_error_handlers(app)
+
+    api = APIRouter(prefix="/api")
+    api.include_router(health_router)
+    app.include_router(api)
+    return app
