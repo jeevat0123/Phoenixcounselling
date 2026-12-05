@@ -8,7 +8,7 @@ from fastapi import APIRouter, FastAPI
 from app.core.config import Settings, load_settings
 from app.core.database import Database
 from app.core.errors import register_error_handlers
-from app.core.middleware import SecurityMiddleware
+from app.core.middleware import DOCS_PATH, SecurityMiddleware
 from app.health.router import router as health_router
 
 
@@ -24,14 +24,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(
         title="Phoenix admin API",
         lifespan=lifespan,
-        docs_url="/api/docs" if settings.is_local else None,
+        docs_url=DOCS_PATH if settings.is_local else None,
         openapi_url="/api/openapi.json" if settings.is_local else None,
         redoc_url=None,
         swagger_ui_oauth2_redirect_url=None,
     )
     app.state.settings = settings
     app.state.database = database
-    app.add_middleware(SecurityMiddleware, hsts=not settings.is_local)
+    app.add_middleware(SecurityMiddleware, hsts=not settings.is_local, local_docs=settings.is_local)
     register_error_handlers(app)
 
     api = APIRouter(prefix="/api")

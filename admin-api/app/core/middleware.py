@@ -17,13 +17,27 @@ SECURITY_HEADERS = {
     "Cache-Control": "no-store",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
 }
+# Swagger UI loads its script and style from a CDN and starts with an inline script.
+# Only the local docs page gets this policy; every other response keeps the strict one.
+DOCS_PATH = "/api/docs"
+DOCS_CSP = "; ".join(
+    [
+        "default-src 'none'",
+        "script-src https://cdn.jsdelivr.net 'unsafe-inline'",
+        "style-src https://cdn.jsdelivr.net 'unsafe-inline'",
+        "img-src data: https://fastapi.tiangolo.com",
+        "connect-src 'self'",
+        "frame-ancestors 'none'",
+    ]
+)
 HSTS = ("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
 
 
 class SecurityMiddleware:
-    def __init__(self, app: ASGIApp, *, hsts: bool) -> None:
+    def __init__(self, app: ASGIApp, *, hsts: bool, local_docs: bool) -> None:
         self.app = app
         self.hsts = hsts
+        self.local_docs = local_docs
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -41,6 +55,8 @@ class SecurityMiddleware:
                 headers = MutableHeaders(scope=message)
                 for name, value in SECURITY_HEADERS.items():
                     headers[name] = value
+                if self.local_docs and scope["path"] == DOCS_PATH:
+                    headers["Content-Security-Policy"] = DOCS_CSP
                 if self.hsts:
                     headers[HSTS[0]] = HSTS[1]
                 headers["X-Request-ID"] = request_id

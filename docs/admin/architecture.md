@@ -54,7 +54,10 @@ The keys are validated now; encryption itself arrives in step 2.
   batch mode would otherwise cascade-delete related rows.
 - Use portable column types only; a move to PostgreSQL is planned.
 
-## Known limitation
+## API docs page
 
-In `local`, `/api/openapi.json` works but the Swagger page at `/api/docs` stays blank: the
-required Content Security Policy blocks its scripts. The policy has not been relaxed.
+In `local`, `/api/docs` shows Swagger UI. That one page gets a looser Content Security Policy
+(`DOCS_CSP` in `core/middleware.py`) allowing the inline start-up script and files from
+`cdn.jsdelivr.net`, so it needs internet access. The CDN script runs on the API's own origin: once
+login exists, do not use the page while signed in to a database holding real records. Outside
+`local` the page does not exist and every response keeps the strict policy.

@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from httpx import AsyncClient
 from pydantic import BaseModel
 
-from app.core.middleware import SECURITY_HEADERS
+from app.core.middleware import DOCS_CSP, SECURITY_HEADERS
 from app.main import create_app
 from tests.conftest import SettingsFactory, client_for
 
@@ -39,6 +39,18 @@ async def test_api_docs_only_in_local(make_settings: SettingsFactory, path: str)
         assert (await client.get(path)).status_code == 200
     async for client in client_for(create_app(make_settings(environment="production"))):
         assert (await client.get(path)).status_code == 404
+
+
+async def test_only_the_local_docs_page_relaxes_the_content_policy(
+    make_settings: SettingsFactory,
+) -> None:
+    strict = SECURITY_HEADERS["Content-Security-Policy"]
+    async for client in client_for(create_app(make_settings())):
+        assert (await client.get("/api/docs")).headers["Content-Security-Policy"] == DOCS_CSP
+        for path in ["/api/openapi.json", "/api/health/live", "/api/docs/extra"]:
+            assert (await client.get(path)).headers["Content-Security-Policy"] == strict
+    async for client in client_for(create_app(make_settings(environment="production"))):
+        assert (await client.get("/api/docs")).headers["Content-Security-Policy"] == strict
 
 
 async def test_validation_errors_do_not_echo_input(app: FastAPI) -> None:
