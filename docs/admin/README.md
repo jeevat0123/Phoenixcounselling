@@ -9,9 +9,10 @@ sensitive health data. It is separate from the public website and runs locally o
 | [architecture.md](architecture.md) | How the backend is put together            |
 | [security.md](security.md)         | Encryption keys, rotation, the access log  |
 | [api.md](api.md)                   | Routes, sign-in flow and command line      |
+| [data-model.md](data-model.md)     | Tables and which columns are encrypted     |
 
-**Progress:** steps 1 (backend foundation), 2 (encryption and access log) and 3 (accounts and
-sign-in) are built. There is no client data or screen yet.
+**Progress:** steps 1 to 4 are built: foundation, encryption and access log, sign-in, and client
+files. There are no sessions, notes or screens yet.
 
 ## Setup
 
@@ -23,7 +24,7 @@ cp .env.example .env && chmod 600 .env
 uv run phoenix-admin generate-key    # paste the result into ADMIN_DATA_KEYS in .env
 uv run alembic upgrade head
 uv run phoenix-admin create-user --email you@example.com --name "Your Name" --role admin
-uv run uvicorn app.main:create_app --factory --reload --no-server-header --no-proxy-headers
+uv run uvicorn app.main:create_app --factory --reload --no-server-header --no-proxy-headers --no-access-log
 ```
 
 The API is at <http://127.0.0.1:8000/api/health/ready>. Keep it on `127.0.0.1`. Run

@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, FastAPI
 
 from app.auth.dependencies import check_csrf
 from app.auth.router import router as auth_router
+from app.clients.router import router as clients_router
 from app.core import crypto
 from app.core.config import Settings, load_settings
 from app.core.database import Database
@@ -42,5 +43,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api = APIRouter(prefix="/api", dependencies=[Depends(check_csrf)])
     api.include_router(health_router)
     api.include_router(auth_router)
+    api.include_router(clients_router)
     app.include_router(api)
     return app

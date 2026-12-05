@@ -1,4 +1,5 @@
 import asyncio
+import re
 from collections.abc import AsyncIterator, Callable
 from datetime import timedelta
 from typing import Annotated
@@ -401,7 +402,7 @@ async def test_everything_needs_a_session_unless_listed(app: FastAPI, browser: B
     for path, operations in paths.items():
         if path in public:
             continue
-        url = path.replace("{device_id}", "00000000-0000-0000-0000-000000000000")
+        url = re.sub(r"\{[^}]+\}", "00000000-0000-0000-0000-000000000000", path)
         for method in operations:
             response = await browser.send(method.upper(), url.removeprefix("/api"), {})
             assert response.status_code == 401, f"{method} {path}"

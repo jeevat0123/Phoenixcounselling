@@ -9,7 +9,8 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 # Importing the models registers their tables for the migration check.
 import app.audit.models
-import app.auth.models  # noqa: F401
+import app.auth.models
+import app.clients.models  # noqa: F401
 from app.core.config import load_settings
 from app.core.database import secure_sqlite_file
 from app.core.models import Base

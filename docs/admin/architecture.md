@@ -17,6 +17,7 @@ admin-api/
       clock.py         the current time, replaceable in tests
     audit/             the append-only access log and record()
     auth/              accounts, sign-in, sessions, trusted devices, permissions (security.md)
+    clients/           client files: search, create, update, close, delete
     health/router.py   /api/health/live and /api/health/ready
     ai/                empty: the only place future AI calls may live
   migrations/          Alembic, batch mode

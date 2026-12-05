@@ -78,6 +78,7 @@ Removing one makes the values written with it unreadable.
 | --------------------------------------------- | ------------------------------------------- |
 | All note text and addenda                     | Names                                       |
 | Risk details and presenting concerns          | Phone numbers                               |
+| Reasons for closing a file                    |                                             |
 | TOTP secrets                                  | Dates                                       |
 
 Because some personal details are plain, the disk holding the database must be encrypted.
@@ -101,7 +102,7 @@ Table `audit_events`, written only through `app.audit.service.record()`.
   cannot recognise clinical text: never pass it in.
 
 Logged so far: sign-ins and failures, logout, authenticator and trusted-device changes, password
-changes and account changes. Clients and notes follow in steps 4 and 5.
+changes, account changes, and every opening or change of a client file. Notes follow in step 5.
 
 ## Limits of these protections
 
@@ -112,6 +113,10 @@ changes and account changes. Clients and notes follow in steps 4 and 5.
   on the same machine can fake its address. While everything is local, all browsers share one
   address. Hosting will need the proxy's address configured.
 - Old sessions and sign-in attempts are not cleaned up yet.
+- A hard delete removes the rows, but their bytes can remain in unused parts of the database file
+  and in backups. Encrypted fields stay encrypted there; names and phone numbers do not.
+- Search terms are part of the address. Run uvicorn with `--no-access-log` so that names and
+  numbers are not printed or saved in server logs.
 - The triggers stop the application and ordinary SQL. Someone who can edit the database file can
   drop them first.
 - A migration that rebuilds `audit_events` (Alembic batch mode) removes its triggers; it must
