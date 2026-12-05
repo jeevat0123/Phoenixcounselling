@@ -1,6 +1,5 @@
 import uuid
 from collections.abc import AsyncIterator
-from pathlib import Path
 
 import pytest
 from alembic import command
@@ -16,17 +15,7 @@ from app.core.database import Database
 
 pytestmark = pytest.mark.anyio
 
-ROOT = Path(__file__).resolve().parent.parent
 INFO = RequestInfo(ip="127.0.0.1", user_agent="test-browser")
-
-
-@pytest.fixture
-def alembic_config(database_url: str) -> Config:
-    """A database built by the real migrations, so that the triggers exist."""
-    config = Config(str(ROOT / "alembic.ini"))
-    config.set_main_option("sqlalchemy.url", database_url)
-    command.upgrade(config, "head")
-    return config
 
 
 @pytest.fixture

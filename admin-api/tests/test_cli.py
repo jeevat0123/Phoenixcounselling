@@ -1,0 +1,101 @@
+import asyncio
+from collections.abc import Sequence
+from pathlib import Path
+
+import pytest
+from alembic.config import Config
+from click.testing import Result
+from sqlalchemy import select
+from typer.testing import CliRunner
+
+from app.audit.models import AuditEvent
+from app.auth.models import User
+from app.cli import cli
+from app.core import crypto
+from app.core.database import Database
+from tests.conftest import TEST_KEY
+
+PASSWORD = "correct-horse-battery"
+EMAIL = "someone@example.test"
+CREATE = ["create-user", "--email", EMAIL, "--name", "Test Person", "--role", "admin"]
+
+
+@pytest.fixture(autouse=True)
+def command_line_settings(
+    database_url: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Away from admin-api/, so that the developer's own .env is never read.
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("ADMIN_DATABASE_URL", database_url)
+    monkeypatch.setenv("ADMIN_DATA_KEYS", f'{{"k1":"{TEST_KEY}"}}')
+    monkeypatch.setenv("ADMIN_ACTIVE_KEY_ID", "k1")
+
+
+def run(args: list[str], password: str = PASSWORD) -> Result:
+    return CliRunner().invoke(cli, args, input=f"{password}\n{password}\n")
+
+
+def stored_users(database_url: str) -> tuple[Sequence[User], Sequence[str]]:
+    async def read() -> tuple[Sequence[User], Sequence[str]]:
+        database = Database(database_url)
+        async with database.sessions() as db:
+            users = (await db.scalars(select(User))).all()
+            actions = (await db.scalars(select(AuditEvent.action))).all()
+        await database.dispose()
+        return users, actions
+
+    crypto.configure(crypto.Keyring({"k1": b"t" * 32}, "k1"))
+    return asyncio.run(read())
+
+
+def test_create_reset_and_disable(alembic_config: Config, database_url: str) -> None:
+    result = run(CREATE)
+    assert result.exit_code == 0, result.output
+    assert PASSWORD not in result.output
+    [user], actions = stored_users(database_url)
+    assert (user.email, user.role, user.is_active) == (EMAIL, "admin", True)
+    assert actions == ["user.created"]
+    assert run(["reset-mfa", "--email", EMAIL.upper()]).exit_code == 0
+    assert run(["disable-user", "--email", EMAIL]).exit_code == 0
+    [user], actions = stored_users(database_url)
+    assert user.is_active is False
+    assert sorted(actions) == ["user.created", "user.updated", "user.updated"]
+
+
+@pytest.mark.parametrize(
+    ("args", "password", "message"),
+    [
+        (CREATE, "too-short", "12 to 128"),
+        (["create-user", "--email", "bad", "--name", "A", "--role", "admin"], PASSWORD, "email"),
+        (["create-user", "--email", EMAIL, "--name", " ", "--role", "admin"], PASSWORD, "name"),
+        (["disable-user", "--email", EMAIL], PASSWORD, "No account"),
+        (["reset-mfa", "--email", EMAIL], PASSWORD, "No account"),
+    ],
+)
+def test_problems_are_explained(
+    alembic_config: Config, args: list[str], password: str, message: str
+) -> None:
+    result = run(args, password)
+    assert result.exit_code == 1
+    assert message in result.output
+    assert password not in result.output
+
+
+def test_duplicate_email_is_refused(alembic_config: Config) -> None:
+    assert run(CREATE).exit_code == 0
+    result = run(CREATE)
+    assert result.exit_code == 1
+    assert "already exists" in result.output
+
+
+def test_database_without_tables_is_explained() -> None:
+    result = run(CREATE)
+    assert result.exit_code == 1
+    assert "alembic upgrade head" in result.output
+
+
+def test_missing_settings_are_explained(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("ADMIN_DATA_KEYS")
+    result = run(CREATE)
+    assert result.exit_code == 1
+    assert "Settings are incomplete" in result.output

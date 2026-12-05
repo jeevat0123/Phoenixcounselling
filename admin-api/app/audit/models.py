@@ -17,6 +17,7 @@ class AuditAction(StrEnum):
     LOGIN_SUCCEEDED = "login.succeeded"
     LOGIN_FAILED = "login.failed"
     LOGOUT = "logout"
+    PASSWORD_CHANGED = "password.changed"  # noqa: S105 - an action name
     MFA_CHANGED = "mfa.changed"
     USER_CREATED = "user.created"
     USER_UPDATED = "user.updated"

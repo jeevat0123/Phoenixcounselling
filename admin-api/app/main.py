@@ -3,8 +3,10 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, Depends, FastAPI
 
+from app.auth.dependencies import check_csrf
+from app.auth.router import router as auth_router
 from app.core import crypto
 from app.core.config import Settings, load_settings
 from app.core.database import Database
@@ -36,7 +38,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(SecurityMiddleware, hsts=not settings.is_local, local_docs=settings.is_local)
     register_error_handlers(app)
 
-    api = APIRouter(prefix="/api")
+    # The CSRF check sits here so that every route added later is covered by it.
+    api = APIRouter(prefix="/api", dependencies=[Depends(check_csrf)])
     api.include_router(health_router)
+    api.include_router(auth_router)
     app.include_router(api)
     return app

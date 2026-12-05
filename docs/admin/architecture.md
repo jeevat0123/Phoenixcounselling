@@ -14,7 +14,9 @@ admin-api/
       middleware.py    security headers, request id, generic 500 responses
       errors.py        validation errors that do not echo input
       crypto.py        field encryption and the EncryptedText column type
+      clock.py         the current time, replaceable in tests
     audit/             the append-only access log and record()
+    auth/              accounts, sign-in, sessions, trusted devices, permissions (security.md)
     health/router.py   /api/health/live and /api/health/ready
     ai/                empty: the only place future AI calls may live
   migrations/          Alembic, batch mode
@@ -34,8 +36,8 @@ and `router.py` (thin HTTP layer).
 | `ADMIN_COOKIE_SECURE`        | `true`                                        | may be `false` only when `local`        |
 | `ADMIN_DATA_KEYS`            | required                                      | JSON of key id to base64 32-byte key    |
 | `ADMIN_ACTIVE_KEY_ID`        | required                                      | must name a key above                   |
-| `ADMIN_SESSION_IDLE_MINUTES` | `15`                                          | used from step 3                        |
-| `ADMIN_SESSION_MAX_HOURS`    | `12`                                          | used from step 3                        |
+| `ADMIN_SESSION_IDLE_MINUTES` | `15`                                          | idle sign-out                           |
+| `ADMIN_SESSION_MAX_HOURS`    | `12`                                          | longest sign-in                         |
 
 How keys are used and rotated: [security.md](security.md). The keyring is process-wide, set by
 `create_app()`, because column types cannot reach the application.

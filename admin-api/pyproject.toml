@@ -6,9 +6,11 @@ requires-python = ">=3.13,<3.14"
 dependencies = [
     "aiosqlite",
     "alembic",
+    "argon2-cffi>=25.1.0",
     "cryptography",
     "fastapi",
     "pydantic-settings",
+    "pyotp>=2.12.4",
     "sqlalchemy[asyncio]",
     "typer>=0.29.3",
     "uvicorn[standard]",
@@ -48,6 +50,10 @@ pythonpath = ["."]
 testpaths = ["tests"]
 addopts = "--cov=app --cov-report=term-missing"
 filterwarnings = ["error"]
+
+[tool.coverage.run]
+# SQLAlchemy's async support switches greenlets; without this, lines after a query look unrun.
+concurrency = ["greenlet", "thread"]
 
 [tool.coverage.report]
 fail_under = 85

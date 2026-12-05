@@ -5,9 +5,13 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from alembic import command
+from alembic.config import Config
+from argon2 import PasswordHasher
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
+from app.auth import passwords
 from app.core import crypto
 from app.core.config import Settings
 from app.main import create_app
@@ -16,6 +20,16 @@ from app.main import create_app
 TEST_KEY = base64.b64encode(b"t" * 32).decode()
 
 SettingsFactory = Callable[..., Settings]
+ROOT = Path(__file__).resolve().parent.parent
+
+
+@pytest.fixture(autouse=True)
+def cheap_hashing(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Real Argon2id, with tiny costs so that the tests stay quick."""
+    monkeypatch.setattr(passwords, "hasher", PasswordHasher(time_cost=1, memory_cost=64))
+    passwords._dummy_hash.cache_clear()
+    yield
+    passwords._dummy_hash.cache_clear()
 
 
 @pytest.fixture
@@ -42,6 +56,15 @@ def unconfigured_encryption() -> Iterator[None]:
 @pytest.fixture
 def database_url(tmp_path: Path) -> str:
     return f"sqlite+aiosqlite:///{tmp_path / 'data' / 'test.db'}"
+
+
+@pytest.fixture
+def alembic_config(database_url: str) -> Config:
+    """A database built by the real migrations, so that the triggers exist."""
+    config = Config(str(ROOT / "alembic.ini"))
+    config.set_main_option("sqlalchemy.url", database_url)
+    command.upgrade(config, "head")
+    return config
 
 
 @pytest.fixture
