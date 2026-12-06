@@ -3,14 +3,14 @@
 A private records app for the practice: clients, therapy sessions and notes. It holds highly
 sensitive health data. It is separate from the public website and runs locally only for now.
 
-| Document                           | Contents                                        |
-| ---------------------------------- | ----------------------------------------------- |
-| [plan.md](plan.md)                 | The Phase 1 plan, security rules and steps      |
-| [architecture.md](architecture.md) | How the backend is put together                 |
-| [security.md](security.md)         | Encryption keys, rotation, the access log       |
-| [api.md](api.md)                   | Routes, sign-in flow and command line           |
-| [ui.md](ui.md)                     | The web app: running it, screens, privacy rules |
-| [data-model.md](data-model.md)     | Tables and which columns are encrypted          |
+| Document                           | Contents                                   |
+| ---------------------------------- | ------------------------------------------ |
+| [plan.md](plan.md)                 | The Phase 1 plan, security rules and steps |
+| [architecture.md](architecture.md) | How the backend is put together            |
+| [security.md](security.md)         | Encryption keys, rotation, the access log  |
+| [api.md](api.md)                   | Routes, sign-in flow and command line      |
+| [ui.md](ui.md)                     | The screens: running them, privacy rules   |
+| [data-model.md](data-model.md)     | Tables and which columns are encrypted     |
 
 **Progress:** steps 1 to 8 are built: the whole backend, and screens for sign-in, settings, Today
 and clients. Session and note screens come next.
@@ -31,7 +31,8 @@ uv run uvicorn app.main:create_app --factory --reload --no-server-header --no-pr
 The API is at <http://127.0.0.1:8000/api/health/ready>. Keep it on `127.0.0.1`. Run
 `uv run alembic upgrade head` again after pulling new steps.
 
-The screens are a second program: see [ui.md](ui.md), then open <http://localhost:4300>.
+The screens are part of the website: run `npm start` in the repository root and open
+<http://localhost:4200/admin>. See [ui.md](ui.md).
 
 ## Checks
 

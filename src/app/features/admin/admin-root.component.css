@@ -1,0 +1,181 @@
+/* The public site's theme, sized for working screens. */
+app-admin-root {
+  --font-body: 1.0625rem;
+  --font-title: clamp(1.5rem, 1.25rem + 1.1vw, 2rem);
+  --font-heading: 1.25rem;
+  --bs-link-color: var(--color-green-dark);
+  --bs-link-hover-color: var(--color-green);
+
+  display: block;
+  color: var(--color-text);
+}
+
+app-admin-root h1 {
+  margin-bottom: 1rem;
+}
+
+app-admin-root h3 {
+  font-size: 1.05rem;
+}
+
+app-admin-root .muted {
+  color: var(--color-text-subtle);
+}
+
+/* Cards, as on the home page */
+app-admin-root .card.customCard {
+  display: block;
+  margin: 0 0 1rem;
+  padding: 1rem 1.25rem;
+  border-radius: 24px;
+}
+
+/* Buttons: the site's green pill */
+app-admin-root .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 1.5rem;
+  border-radius: 50px;
+}
+
+app-admin-root .btn-phoenix,
+app-admin-root .btn-phoenix-outline,
+app-admin-root .chip {
+  --bs-btn-border-color: var(--color-green);
+  --bs-btn-hover-border-color: var(--color-green-dark);
+  --bs-btn-hover-bg: var(--color-green-dark);
+  --bs-btn-hover-color: var(--color-text-inverse);
+  --bs-btn-active-bg: var(--color-green-dark);
+  --bs-btn-active-color: var(--color-text-inverse);
+  --bs-btn-active-border-color: var(--color-green-dark);
+}
+
+app-admin-root .btn-phoenix {
+  --bs-btn-bg: var(--color-green);
+  --bs-btn-color: var(--color-text-inverse);
+  --bs-btn-disabled-bg: var(--color-green);
+  --bs-btn-disabled-border-color: var(--color-green);
+  --bs-btn-disabled-color: var(--color-text-inverse);
+}
+
+app-admin-root .btn-phoenix-outline {
+  --bs-btn-color: var(--color-green);
+  --bs-btn-disabled-color: var(--color-green);
+  --bs-btn-disabled-border-color: var(--color-green);
+}
+
+/* Rows of choices: list filters and the parts of a client file. */
+app-admin-root .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+app-admin-root .chip {
+  --bs-btn-bg: var(--color-text-inverse);
+  --bs-btn-color: var(--color-text);
+  --bs-btn-border-color: var(--color-sage);
+
+  padding-inline: 1rem;
+}
+
+app-admin-root .chip.on {
+  background-color: var(--color-green);
+  border-color: var(--color-green);
+  color: var(--color-text-inverse);
+}
+
+/* Forms */
+app-admin-root .field {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+app-admin-root .field > span {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 500;
+}
+
+app-admin-root .form-control,
+app-admin-root .form-select {
+  min-height: 44px;
+  border-color: var(--color-shadow);
+  border-radius: 12px;
+}
+
+app-admin-root .check {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  margin-bottom: 0.5rem;
+}
+
+app-admin-root .check input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+}
+
+app-admin-root .form-check-input:checked {
+  background-color: var(--color-green);
+  border-color: var(--color-green);
+}
+
+app-admin-root :focus-visible {
+  outline: 3px solid var(--color-green-dark);
+  outline-offset: 2px;
+}
+
+/* Links that stand on their own line need a finger-sized target. */
+app-admin-root .back,
+app-admin-root .back-line a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* Sign-in and its steps: the site's banner decoration around a narrow column. */
+app-admin-root:has(.narrow) {
+  min-height: 100vh;
+  background:
+    url('/assets/images/layout/header-left.webp') top left / min(30%, 16rem) auto no-repeat,
+    url('/assets/images/layout/header-right.webp') bottom right / min(30%, 16rem) auto no-repeat;
+}
+
+app-admin-root .narrow {
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+app-admin-root .narrow h1 {
+  text-align: center;
+}
+
+app-admin-root .auth-logo {
+  display: block;
+  width: 10rem;
+  margin: 0 auto 1rem;
+}
+
+/* A warning sign keeps its distance from the name before it. */
+app-admin-root [aria-label='Risk concern'] {
+  margin-left: 0.35rem;
+}
+
+/* Privacy mode hides client names from anyone looking over a shoulder. */
+.privacy-mode app-admin-root .client-name {
+  filter: blur(6px);
+}
+
+/* Blank the screens while the tab is hidden, so that app switchers show nothing. */
+.page-hidden app-admin-root {
+  filter: blur(20px);
+}

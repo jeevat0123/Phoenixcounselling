@@ -31,14 +31,19 @@ if you need a new colour, add a token here. Bootstrap's own colours are not mapp
 | `--color-banner-tint`      | `#fbd9ac21`        | rounded tint on banners       |
 | `--color-text`             | `black`            | headings and text             |
 | `--color-text-muted`       | `#999`             | body default                  |
+| `--color-text-subtle`      | `#555`             | secondary text under `/admin` |
 | `--color-text-inverse`     | `white`            | text on coloured backgrounds  |
 | `--color-line`             | `#ccc`             | process step lines            |
 | `--color-shadow`           | `#999`             | WhatsApp button shadow        |
 | `--color-success-line`     | `#4bb543`          | completed step lines          |
 | `--color-faq-border`       | `green`            | FAQ answer border             |
+| `--color-danger`           | `#b42318`          | risk concern under `/admin`   |
 | `--color-check`            | `#4caf50`          | benefits check mark           |
 | `--color-check-background` | `#c8e6c9`          | benefits check mark circle    |
 | `--color-whatsapp`         | `#25d366`          | WhatsApp button               |
+
+The records area under `/admin` shares these and Bootstrap; its own classes are in
+`features/admin/admin-root.component.css` ([admin/ui.md](admin/ui.md)).
 
 ## Responsive layout
 

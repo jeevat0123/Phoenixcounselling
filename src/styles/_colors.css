@@ -15,6 +15,7 @@
   /* Text */
   --color-text: black;
   --color-text-muted: #999;
+  --color-text-subtle: #555;
   --color-text-inverse: white;
 
   /* Lines and shadows */
@@ -24,6 +25,7 @@
   /* Status and decoration */
   --color-success-line: #4bb543;
   --color-faq-border: green;
+  --color-danger: #b42318;
   --color-check: #4caf50;
   --color-check-background: #c8e6c9;
 

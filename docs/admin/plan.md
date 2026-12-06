@@ -7,7 +7,7 @@ health data. Read this whole file before starting. Work through the steps in ord
 ## 0. Context
 
 - The repository already holds the public website (Angular 20, `src/`), documented in `docs/`.
-  Read `CLAUDE.md` and `docs/README.md` first. Do not change the public site, except where a step
+  Read `CLAUDE.md` and `docs/README.md` first. Do not change the public pages, except where a step
   says to update `docs/README.md`, `CLAUDE.md`, `.gitignore` or `.prettierignore`.
 - Branch: `feature/admin-api` (already created from `refactor/cleanup`). Commit each finished step
   on it. **Never push.** A push to `main` deploys the public site.
@@ -31,9 +31,14 @@ access log, including the admin's.
 | -------- | ------------------------------------------------------------------------ |
 | Backend  | Python 3.13, FastAPI, Pydantic v2                                        |
 | Database | SQLite file via async SQLAlchemy 2 + `aiosqlite`; Alembic for migrations |
-| Frontend | Separate Angular 20 app in `admin-web/`, mobile first (phone and laptop) |
+| Frontend | The website's Angular app, under `/admin`, with its theme (see below)    |
 | Auth     | Password (Argon2id) + TOTP authenticator codes; server-side sessions     |
 | Later    | Move to PostgreSQL; passkeys; AI features; hosting. Design so these fit. |
+
+**Changed on 2026-12-06 at the owner's request:** the screens were first built as a separate
+project, `admin-web/`. They now live in `src/app/features/admin/`. Where steps 7 and 8 below
+say "admin-web", port 4300, "no Bootstrap" or "web manifest", [ui.md](ui.md) is what holds.
+The production build leaves the area out until hosting is decided.
 
 ### Open decisions: use these defaults, do not block on them
 
@@ -94,7 +99,7 @@ admin-api/
   migrations/               Alembic (render_as_batch=True)
   tests/
   data/                     SQLite file lives here (git-ignored)
-admin-web/                  Angular 20 app (own package.json)
+src/app/features/admin/     the screens, part of the website's Angular app
 docs/admin/                 README, architecture, security, data-model, api, ui, runbook, plan
 .github/workflows/admin.yaml
 ```
@@ -218,10 +223,10 @@ uv run pytest            # coverage: fail under 85% overall, 95% for app/auth, a
 uv run alembic upgrade head && uv run alembic downgrade base && uv run alembic upgrade head   # on a temp DB
 ```
 
-Frontend, from `admin-web/`: `npm run format:check`, `npm run lint`, `npm run test:ci`,
-`npm run build`.
+Frontend, from the root: `npm run format:check`, `npm run lint`, `npm run test:ci`,
+`npm run build`, and `npx ng build --configuration development` (which includes `/admin`).
 
-Root: `npm run format:check` must still pass (keep `.prettierignore` up to date).
+Keep `.prettierignore` up to date for `admin-api/`.
 
 ## 7. Steps
 
@@ -353,8 +358,8 @@ Each step ends with: checks pass → docs updated → commit `admin: <step summa
 - `docs/admin/runbook.md`: start everything locally, create users, back up the SQLite file safely
   (SQLite online backup, `sqlite3 data/phoenix-admin.db ".backup backup.db"`), restore, rotate
   keys, what to do if a laptop is lost.
-- `.github/workflows/admin.yaml`: on pull requests touching `admin-api/**` or `admin-web/**`, run
-  the checks from section 6. No deployment.
+- `.github/workflows/admin.yaml`: on pull requests touching `admin-api/**` or
+  `src/app/features/admin/**`, run the checks from section 6. No deployment.
 - Report to the user: what was built, check results, anything skipped, open questions.
 
 ## 8. After Phase 1 (do not build now)

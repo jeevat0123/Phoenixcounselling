@@ -10,6 +10,9 @@ npm ci
 npm start        # http://localhost:4200
 ```
 
+The records area at <http://localhost:4200/admin> also needs its API: see
+[admin/README.md](admin/README.md).
+
 ## Commands
 
 | Command                | What it does                                    |
@@ -35,7 +38,7 @@ Before committing: `format:check`, `lint`, `test:ci`, `build`. The deploy workfl
 
 ## Tests
 
-`app.routes.spec.ts` renders every route, checks its `<h1>`, and checks that slugs are unique.
+`app.routes.spec.ts` renders every public route, checks its `<h1>`, and checks that slugs are unique.
 There are no visual or end-to-end tests in the repository. For layout changes, check the widths listed in [styling.md](styling.md).
 
 ## Troubleshooting

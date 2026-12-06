@@ -1,0 +1,97 @@
+/* Phones first: the logo on top, as on the public site, and the navigation along the bottom. */
+.top-bar {
+  display: flex;
+  justify-content: center;
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--color-sage);
+}
+
+.logo {
+  width: 7rem;
+  height: auto;
+}
+
+nav {
+  position: fixed;
+  inset: auto 0 0 0;
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--color-page);
+  border-top: 2px solid var(--color-sage);
+  z-index: 10;
+}
+
+.side-logo {
+  display: none;
+}
+
+a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--color-text);
+}
+
+.bi {
+  font-size: 1.25rem;
+  color: var(--color-primary);
+}
+
+a.current {
+  background: var(--color-sage-soft);
+  font-weight: 700;
+}
+
+a.current .bi {
+  color: var(--color-green-dark);
+}
+
+main {
+  display: block;
+  max-width: 62rem;
+  padding: 1rem 1rem calc(5rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 992px) {
+  .top-bar {
+    display: none;
+  }
+
+  nav {
+    inset: 0 auto 0 0;
+    flex-direction: column;
+    gap: 0.25rem;
+    width: 14rem;
+    padding: 0 0.75rem;
+    border-top: 0;
+    border-right: 2px solid var(--color-sage);
+  }
+
+  .side-logo {
+    display: block;
+    width: 9rem;
+    margin: 1rem auto;
+  }
+
+  a {
+    flex: 0;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.75rem;
+    padding: 0 1rem;
+    min-height: 48px;
+    border-radius: 50px;
+    font-size: 1rem;
+  }
+
+  main {
+    margin-left: 14rem;
+    padding: 2rem;
+  }
+}

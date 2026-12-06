@@ -10,20 +10,21 @@ src/
   styles.css               global styles
   assets/images/           WebP images, grouped by page area
   app/
-    app.component.ts       shell: navbar, <router-outlet>, footer, WhatsApp button
+    app.component.ts       just a <router-outlet>
     app.routes.ts          all routes
     app.routes.server.ts   which routes are prerendered
     app.config.ts          application providers
     app.routes.spec.ts     route tests
     core/                  used once, app-wide
       config/site.config.ts
-      layout/              navbar, service-menu, footer, whatsapp-button
+      layout/              public-layout, navbar, service-menu, footer, whatsapp-button
       services/            calendly, script-loader, seo-title.strategy
     shared/                reusable by any page
       models/faq.model.ts
       ui/                  booking-button, faq-list, page-banner
     features/              one folder per page area
       home/  about/  services/  not-found/
+      admin/               private records area at /admin (docs/admin/ui.md)
 public/                    copied to the site root: favicon.png, robots.txt
 scripts/generate-sitemap.mjs
 ```
@@ -39,6 +40,9 @@ imports `SERVICES` from `features/services` to build the menu.
 | `/about`           | `AboutPageComponent`    | static template              |
 | `/services/<slug>` | `ServicePageComponent`  | one component, ten routes    |
 | anything else      | `NotFoundPageComponent` | rendered in the browser only |
+
+These pages sit inside `PublicLayoutComponent` (navbar, footer, WhatsApp button). `/admin` is
+outside it, is rendered in the browser only, and is missing from the production build.
 
 Slugs: `individualcounselling`, `couplecounselling`, `familytherapy`, `adolescentcounselling`,
 `grouptherapy`, `hypnotherapy`, `epa`, `trainingsandworkshops`, `mentalhealthadvocacy`,
@@ -89,7 +93,7 @@ once. A failed script can be retried.
 | ------------------ | --------------------------- | ---------------------------------- |
 | Calendly booking   | on the first booking click  | `SITE.calendly`, `CalendlyService` |
 | Elfsight reviews   | after the home page renders | `SITE.elfsightWidgetClass`         |
-| Google Tag Manager | always, `GTM-PMS9MXF7`      | `src/index.html`                   |
+| Google Tag Manager | all pages but `/admin`      | `src/index.html`, `GTM-PMS9MXF7`   |
 | WhatsApp           | plain link                  | `SITE.whatsappUrl`                 |
 | Google Fonts       | Roboto, imported in CSS     | `src/styles.css`                   |
 

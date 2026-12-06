@@ -1,0 +1,54 @@
+<h1>More</h1>
+
+@if (auth.me(); as me) {
+  <section class="card customCard">
+    <h2>{{ me.full_name }}</h2>
+    <p>{{ me.email }} · {{ me.role === 'admin' ? 'Admin' : 'Counsellor' }}</p>
+    <p class="muted">Recovery codes left: {{ me.recovery_codes_left }}</p>
+  </section>
+}
+
+<section class="card customCard">
+  <h2>Privacy</h2>
+  <label class="check">
+    <input
+      class="form-check-input"
+      type="checkbox"
+      [checked]="privacy.enabled()"
+      (change)="privacy.set(!privacy.enabled())"
+    />
+    Privacy mode: blur client names
+  </label>
+</section>
+
+<section class="card customCard">
+  <details>
+    <summary>Change password</summary>
+    <app-password-form (changed)="passwordChanged()" />
+  </details>
+</section>
+
+<section class="card customCard">
+  <h2>Trusted devices</h2>
+  <p class="muted">These skip the authenticator code, never the password.</p>
+  @if (error()) {
+    <p class="alert alert-danger" role="alert">{{ error() }}</p>
+  }
+  <ul>
+    @for (device of devices(); track device.id) {
+      <li>
+        <span>
+          {{ deviceName(device.label) }}<br />
+          <small class="muted">Last used {{ device.last_used_at | date: 'd MMM y, h:mm a' }}</small>
+        </span>
+        <button type="button" class="btn btn-phoenix-outline" (click)="remove(device)">
+          Remove
+        </button>
+      </li>
+    } @empty {
+      <li>None.</li>
+    }
+  </ul>
+</section>
+
+<button type="button" class="btn btn-phoenix w-100" (click)="session.signOut()">Sign out</button>

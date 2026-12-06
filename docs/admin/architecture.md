@@ -1,6 +1,6 @@
 # Admin backend architecture
 
-The web app that uses this API is in `admin-web/`: see [ui.md](ui.md).
+The screens that use this API are in the website, under `/admin`: see [ui.md](ui.md).
 
 FastAPI, async SQLAlchemy 2, SQLite (`aiosqlite`), Alembic. All routes are under `/api`.
 

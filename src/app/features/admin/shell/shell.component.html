@@ -1,0 +1,19 @@
+<header class="top-bar">
+  <img src="assets/images/brand/logo.webp" class="logo" alt="Phoenix Psychological Services" />
+</header>
+<nav aria-label="Main">
+  <img src="assets/images/brand/logo.webp" class="logo side-logo" alt="" />
+  <a routerLink="/admin" routerLinkActive="current" [routerLinkActiveOptions]="{ exact: true }">
+    <i class="bi bi-house-door" aria-hidden="true"></i> Today
+  </a>
+  <a routerLink="/admin/clients" routerLinkActive="current">
+    <i class="bi bi-people" aria-hidden="true"></i> Clients
+  </a>
+  <a routerLink="/admin/more" routerLinkActive="current">
+    <i class="bi bi-list" aria-hidden="true"></i> More
+  </a>
+</nav>
+<main>
+  <router-outlet />
+</main>
+<app-idle-warning />

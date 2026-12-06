@@ -1,6 +1,0 @@
-dist
-.angular
-node_modules
-coverage
-out-tsc
-package-lock.json

@@ -1,43 +1,70 @@
 # Admin screens
 
-The web app in `admin-web/`: Angular 20, standalone `OnPush` components and signals, `@angular/cdk`
-for accessibility helpers, no CSS framework. Same conventions as the public site
+The records area of the website: the same Angular app as the public pages, under `/admin`, in
+`src/app/features/admin/`. It uses the site's theme (logo, Roboto, colours, cream cards, green
+pill buttons) on Bootstrap. Same conventions as the rest of the site
 ([development.md](../development.md)).
 
 ## Run it
 
-Start the API first ([README.md](README.md)), then, from `admin-web/` with Node 22:
+Start the API first ([README.md](README.md)), then, from the repository root with Node 22:
 
 ```bash
 npm ci
-npm start        # http://localhost:4300
+npm start        # http://localhost:4200/admin
 ```
 
-The dev server passes `/api` to `http://127.0.0.1:8000` (`proxy.conf.json`), so the app and the API
-are one origin. It listens on this computer only; using it from a phone needs hosting with HTTPS
-(a later phase). Checks: `npm run format:check`, `npm run lint`, `npm run test:ci`, `npm run build`.
+The dev server passes `/api` to `http://127.0.0.1:8000` (`proxy.conf.json`), so the screens and the
+API are one origin. It listens on this computer only. Checks are the site's usual four.
+
+## Not on the live website
+
+The production build (`npm run build`, which a push to `main` deploys) leaves the whole area out:
+`angular.json` swaps `admin.mount.ts` for `admin.mount.production.ts`, so `/admin` there shows
+"page not found". To check that the screens compile without the dev server, run
+`npx ng build --configuration development`.
+
+Before it is hosted, decide on the address. Serving it from the same origin as the public site
+would let any script on a public page (Google Tag Manager, the reviews and booking widgets) call
+the records API while someone is signed in. Give it its own subdomain, built without those
+scripts.
+
+## How it is kept apart from the public pages
+
+| Concern        | How                                                                                                                                                          |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Navbar, footer | Public pages sit inside `core/layout/public-layout.component.ts`; `/admin` does not                                                                          |
+| Analytics      | `src/index.html` does not load Google Tag Manager under `/admin`; `core/fresh-page.guard.ts` reloads the page if it was already loaded from a public address |
+| Services, HTTP | Provided on the `/admin` route (`admin.providers.ts`); the public pages never create them                                                                    |
+| Styles         | `admin-root.component.css`, loaded with the area; every rule starts with `app-admin-root`                                                                    |
+| Code           | Lazy loaded                                                                                                                                                  |
+| Search engines | `noindex` and `no-referrer` tags; not prerendered, not in the sitemap, not linked from the site                                                              |
+
+Do not add a link from a public page into `/admin`, or a third-party script to the area.
 
 ## Layout rules
 
-- Phone first. Under 992 px the navigation is a bar along the bottom; from 992 px it is a sidebar.
+- Phone first. Under 992 px the logo is on top and the navigation along the bottom; from 992 px
+  both are in a sidebar.
 - Text is at least 16 px in inputs; anything tapped is at least 44 px high.
-- Colours come from `src/styles/_colors.css`, copied from the public site. Orange buttons carry
-  black text for contrast.
+- Colours come from `src/styles/_colors.css`.
+- Use Bootstrap's classes plus `btn-phoenix`, `btn-phoenix-outline`, `chip`, `field`, `check` and
+  `card customCard`. A stylesheet may be at most 8 kB (warning at 4 kB).
 - Plain words. Errors say what happened and what to do.
 
 ## Screens built
 
-| Address            | Screen                                                                           |
-| ------------------ | -------------------------------------------------------------------------------- |
-| `/login`           | Email and password                                                               |
-| `/mfa`             | Authenticator or recovery code, "trust this device"                              |
-| `/mfa/setup`       | First sign-in: QR code, typed key, confirm, then the recovery codes (shown once) |
-| `/change-password` | Required after a temporary password                                              |
-| `/`                | Today: next session, today's list, "Needs attention"                             |
-| `/clients`         | List with search and filter chips; on a laptop it stays beside the open file     |
-| `/clients/new`     | Name and phone, with "Add more details" for the rest                             |
-| `/clients/:id`     | Call and WhatsApp; Overview, Sessions, Notes, Details (edit, close, reopen)      |
-| `/more`            | Profile, privacy mode, password, trusted devices, sign out                       |
+| Address                  | Screen                                                                           |
+| ------------------------ | -------------------------------------------------------------------------------- |
+| `/admin/login`           | Email and password                                                               |
+| `/admin/mfa`             | Authenticator or recovery code, "trust this device"                              |
+| `/admin/mfa/setup`       | First sign-in: QR code, typed key, confirm, then the recovery codes (shown once) |
+| `/admin/change-password` | Required after a temporary password                                              |
+| `/admin`                 | Today: next session, today's list, "Needs attention"                             |
+| `/admin/clients`         | List with search and filter chips; on a laptop it stays beside the open file     |
+| `/admin/clients/new`     | Name and phone, with "Add more details" for the rest                             |
+| `/admin/clients/:id`     | Call and WhatsApp; Overview, Sessions, Notes, Details (edit, close, reopen)      |
+| `/admin/more`            | Profile, privacy mode, password, trusted devices, sign out                       |
 
 Session and note screens with the add button arrive in step 9, so for now sessions can only be
 looked at and the Notes tab is empty. Account and access log screens arrive in step 10. Permanent
@@ -56,12 +83,14 @@ WhatsApp links treat a ten-digit number without `+` as Indian. Dates show in Ind
 | `core/auth.store.ts`      | Who is signed in, in memory only                                                              |
 | `core/guards.ts`          | Signed in, signed out, mid sign-in, temporary password, admin                                 |
 | `core/idle.service.ts`    | Warns at 13 idle minutes, signs out at 15; open tabs share activity; keeps the server told    |
-| `core/privacy.service.ts` | Privacy mode blurs elements with class `client-name`; the page blurs while its tab is hidden  |
+| `core/privacy.service.ts` | Privacy mode blurs elements with class `client-name`; the area blurs while its tab is hidden  |
 | `core/toast.service.ts`   | Short messages with an optional undo                                                          |
 
 ## Privacy rules
 
 - No service worker. Nothing about clients or accounts goes into `localStorage`, `sessionStorage`
   or IndexedDB. The one saved value is the privacy mode switch.
-- No outside requests: no web fonts, analytics or CDNs. The QR code is drawn in the browser.
+- No analytics or third-party scripts. The one outside request is the site's font (Roboto, from
+  Google Fonts), which sends nothing about the records. The QR code is drawn in the browser.
+- No web manifest: the public site must not install as the records app.
 - Put `class="client-name"` on every element that shows a client's name.
