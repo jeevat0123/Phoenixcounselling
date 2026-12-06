@@ -64,11 +64,31 @@ Do not add a link from a public page into `/admin`, or a third-party script to t
 | `/admin/clients`         | List with search and filter chips; on a laptop it stays beside the open file     |
 | `/admin/clients/new`     | Name and phone, with "Add more details" for the rest                             |
 | `/admin/clients/:id`     | Call and WhatsApp; Overview, Sessions, Notes, Details (edit, close, reopen)      |
+| `/admin/sessions/:id`    | A session and its note: four boxes that save themselves, sign, addenda           |
+| `/admin/add/note`        | Quick note: choose a client, then write                                          |
+| `/admin/add/session`     | New session: choose a client, date and time                                      |
 | `/admin/more`            | Profile, privacy mode, password, trusted devices, sign out                       |
 
-Session and note screens with the add button arrive in step 9, so for now sessions can only be
-looked at and the Notes tab is empty. Account and access log screens arrive in step 10. Permanent
-deletion of a client has no button; it is possible only through the API, by the admin.
+The **Add** button (bottom bar on phones, top right on laptops) offers Quick note, New session and
+New client. A client's file has New note and, on the Sessions tab, New session. Account and access
+log screens arrive in step 10. Permanent deletion of a client has no button; it is possible only
+through the API, by the admin.
+
+## Notes and sessions
+
+- **Quick note** opens today's unsigned session of that client, if there is one that was not
+  cancelled or missed. Otherwise it creates one that starts now, marked attended.
+- A draft **saves itself** 2 s after typing stops, on leaving a box, when the tab is hidden and when
+  the screen is left. A failed save is retried every 10 s; leaving then asks first. Nothing is kept
+  in the browser, so text that never reached the server is lost if the page is closed or the
+  session ends.
+- If the note was saved from somewhere else, saving **stops** and the screen says so. The typed text
+  stays until Reload is pressed.
+- **Signing** asks for confirmation, saves first and signs exactly that version. If the session has
+  begun but is still "Scheduled", it offers to mark it attended. A signed note shows as text and
+  takes addenda.
+- Session date, time (always Indian time), length, kind and attendance are changed from the note
+  screen, signed or not.
 
 **Closing a file** asks for a reason and offers undo for a few seconds; undo puts the earlier status
 back. **Search** looks through all files, closed ones too, and ignores the chosen chip. **Editing**
@@ -83,6 +103,7 @@ WhatsApp links treat a ten-digit number without `+` as Indian. Dates show in Ind
 | `core/auth.store.ts`      | Who is signed in, in memory only                                                              |
 | `core/guards.ts`          | Signed in, signed out, mid sign-in, temporary password, admin                                 |
 | `core/idle.service.ts`    | Warns at 13 idle minutes, signs out at 15; open tabs share activity; keeps the server told    |
+| `sessions/note-draft.ts`  | Autosave, retry, conflict; one per open note                                                  |
 | `core/privacy.service.ts` | Privacy mode blurs elements with class `client-name`; the area blurs while its tab is hidden  |
 | `core/toast.service.ts`   | Short messages with an optional undo                                                          |
 

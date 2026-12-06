@@ -12,8 +12,8 @@ sensitive health data. It is separate from the public website and runs locally o
 | [ui.md](ui.md)                     | The screens: running them, privacy rules   |
 | [data-model.md](data-model.md)     | Tables and which columns are encrypted     |
 
-**Progress:** steps 1 to 8 are built: the whole backend, and screens for sign-in, settings, Today
-and clients. Session and note screens come next.
+**Progress:** steps 1 to 9 are built: the whole backend, and screens for sign-in, settings, Today,
+clients, sessions and notes. Account and access log screens and the runbook come next.
 
 ## Setup
 

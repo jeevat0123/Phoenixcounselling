@@ -9,6 +9,8 @@ import { ClientPageComponent } from './clients/client-page.component';
 import { ClientsPageComponent } from './clients/clients-page.component';
 import { freshPageGuard } from './core/fresh-page.guard';
 import { pendingGuard, signedInGuard, signedOutGuard, temporaryPasswordGuard } from './core/guards';
+import { AddPageComponent } from './sessions/add-page.component';
+import { NotePageComponent, unsavedNoteGuard } from './sessions/note-page.component';
 import { ShellComponent } from './shell/shell.component';
 import { TodayPageComponent } from './today/today-page.component';
 
@@ -64,6 +66,24 @@ export const ADMIN_ROUTES: Routes = [
               },
               { path: ':id', title: 'Client · Phoenix Admin', component: ClientPageComponent },
             ],
+          },
+          {
+            path: 'sessions/:id',
+            title: 'Session note · Phoenix Admin',
+            component: NotePageComponent,
+            canDeactivate: [unsavedNoteGuard],
+          },
+          {
+            path: 'add/note',
+            title: 'Quick note · Phoenix Admin',
+            component: AddPageComponent,
+            data: { kind: 'note' },
+          },
+          {
+            path: 'add/session',
+            title: 'New session · Phoenix Admin',
+            component: AddPageComponent,
+            data: { kind: 'session' },
           },
           {
             path: 'more',

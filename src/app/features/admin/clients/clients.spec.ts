@@ -188,6 +188,7 @@ describe('client file', () => {
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       'tel:9840011111',
       'https://wa.me/919840011111',
+      '/admin/add/note?client=c1',
     ]);
     expect(page.querySelector('h1 .client-name')?.textContent).toBe('Test Client');
   });

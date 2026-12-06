@@ -1,0 +1,30 @@
+:host {
+  display: block;
+  max-width: 46rem;
+}
+
+h1 {
+  overflow-wrap: anywhere;
+}
+
+.text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+textarea {
+  resize: none;
+}
+
+.status {
+  min-height: 1.5rem;
+  margin: 0.5rem 0;
+}
+
+.failed {
+  color: var(--color-danger);
+}
+
+.card.addendum {
+  border: 2px solid var(--color-sage);
+}

@@ -38,3 +38,16 @@ export function whatsappLink(phone: string): string {
 export function telLink(phone: string): string {
   return `tel:${phone.replace(/\s/g, '')}`;
 }
+
+const ZONE_MS = (5 * 60 + 30) * 60_000;
+
+/** A moment as the date (YYYY-MM-DD) and time (HH:mm) on a clock in India. */
+export function practiceParts(moment: Date | string): { date: string; time: string } {
+  const shifted = new Date(new Date(moment).getTime() + ZONE_MS).toISOString();
+  return { date: shifted.slice(0, 10), time: shifted.slice(11, 16) };
+}
+
+/** The other way round: what the API is sent. */
+export function practiceMoment(date: string, time: string): string {
+  return `${date}T${time}:00+05:30`;
+}

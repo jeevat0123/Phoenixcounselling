@@ -28,7 +28,7 @@
     <ul>
       @for (item of d.today; track item.session_id) {
         <li>
-          <a [routerLink]="['/admin/clients', item.client_id]">
+          <a [routerLink]="['/admin/sessions', item.session_id]">
             <strong>{{ item.starts_at | date: 'h:mm a' : zone }}</strong>
             <span class="client-name">{{ item.client_name }}</span>
             <small class="muted">{{ modes[item.mode] }} · {{ attendance[item.attendance] }}</small>
@@ -50,20 +50,12 @@
       <ul>
         @for (item of d.drafts.items; track item.session_id) {
           <li>
-            <ng-container
-              *ngTemplateOutlet="
-                person;
-                context: {
-                  id: item.client_id,
-                  name: item.client_name,
-                  extra:
-                    'Session ' +
-                    item.session_number +
-                    ' · ' +
-                    (item.starts_at | date: 'd MMM' : zone),
-                }
-              "
-            />
+            <a [routerLink]="['/admin/sessions', item.session_id]">
+              <span class="client-name">{{ item.client_name }}</span>
+              <small class="muted">
+                Session {{ item.session_number }} · {{ item.starts_at | date: 'd MMM' : zone }}
+              </small>
+            </a>
           </li>
         }
       </ul>

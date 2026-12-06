@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
+  Addendum,
   Client,
   ClientInput,
   ClientQuery,
@@ -9,6 +10,9 @@ import {
   ItemList,
   LoginResult,
   Me,
+  NoteText,
+  SessionInput,
+  SessionNote,
   TherapySession,
   Today,
   TrustedDevice,
@@ -95,6 +99,38 @@ export class ApiService {
     return this.http.get<ItemList<TherapySession>>(`${this.clientUrl(clientId)}/sessions`, {
       params: { page, page_size: 25 },
     });
+  }
+
+  session(id: string): Observable<TherapySession> {
+    return this.http.get<TherapySession>(this.sessionUrl(id));
+  }
+
+  createSession(clientId: string, data: SessionInput): Observable<TherapySession> {
+    return this.http.post<TherapySession>(`${this.clientUrl(clientId)}/sessions`, data);
+  }
+
+  updateSession(id: string, changes: SessionInput): Observable<TherapySession> {
+    return this.http.patch<TherapySession>(this.sessionUrl(id), changes);
+  }
+
+  note(sessionId: string): Observable<SessionNote> {
+    return this.http.get<SessionNote>(`${this.sessionUrl(sessionId)}/note`);
+  }
+
+  saveNote(sessionId: string, text: NoteText & { version: number }): Observable<SessionNote> {
+    return this.http.put<SessionNote>(`${this.sessionUrl(sessionId)}/note`, text);
+  }
+
+  signNote(sessionId: string, version: number): Observable<SessionNote> {
+    return this.http.post<SessionNote>(`${this.sessionUrl(sessionId)}/note/sign`, { version });
+  }
+
+  addAddendum(sessionId: string, body: string): Observable<Addendum> {
+    return this.http.post<Addendum>(`${this.sessionUrl(sessionId)}/note/addenda`, { body });
+  }
+
+  private sessionUrl(id: string): string {
+    return `/api/sessions/${encodeURIComponent(id)}`;
   }
 
   private clientUrl(id: string): string {

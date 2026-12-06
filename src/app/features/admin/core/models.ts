@@ -93,6 +93,37 @@ export interface TherapySession {
   note_status: NoteStatus;
 }
 
+/** What can be sent when creating or changing a session. */
+export type SessionInput = Partial<
+  Pick<TherapySession, 'starts_at' | 'duration_minutes' | 'mode' | 'attendance'>
+>;
+
+/** The text of a session note, as saved while it is a draft. */
+export interface NoteText {
+  client_shared: string | null;
+  observations: string | null;
+  interventions: string | null;
+  plan_homework: string | null;
+  risk_concern: boolean;
+}
+
+export interface Addendum {
+  id: string;
+  body: string;
+  created_by_id: string;
+  created_at: string;
+}
+
+export interface SessionNote extends NoteText {
+  id: string;
+  therapy_session_id: string;
+  status: NoteStatus;
+  version: number;
+  signed_at: string | null;
+  updated_at: string;
+  addenda: Addendum[];
+}
+
 export interface DaySession {
   session_id: string;
   client_id: string;

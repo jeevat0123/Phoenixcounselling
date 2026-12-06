@@ -24,6 +24,15 @@
       >
         WhatsApp
       </a>
+      @if (c.status !== 'closed') {
+        <a
+          class="btn btn-phoenix-outline"
+          routerLink="/admin/add/note"
+          [queryParams]="{ client: c.id }"
+        >
+          New note
+        </a>
+      }
     </p>
   </header>
 
@@ -79,16 +88,29 @@
       </section>
     }
     @case ('Sessions') {
+      @if (c.status !== 'closed') {
+        <p>
+          <a
+            class="btn btn-phoenix w-100"
+            routerLink="/admin/add/session"
+            [queryParams]="{ client: c.id }"
+          >
+            New session
+          </a>
+        </p>
+      }
       <section class="card customCard">
         <ul class="plain">
           @for (session of sessions(); track session.id) {
             <li>
-              <strong>#{{ session.session_number }}</strong>
-              {{ session.starts_at | date: 'd MMM y, h:mm a' : zone }}
-              <small class="muted">
-                {{ modes[session.mode] }} · {{ attendance[session.attendance] }} ·
-                {{ session.note_status === 'signed' ? 'Note signed' : 'Note not signed' }}
-              </small>
+              <a class="row-link" [routerLink]="['/admin/sessions', session.id]">
+                <strong>#{{ session.session_number }}</strong>
+                {{ session.starts_at | date: 'd MMM y, h:mm a' : zone }}
+                <small class="muted">
+                  {{ modes[session.mode] }} · {{ attendance[session.attendance] }} ·
+                  {{ session.note_status === 'signed' ? 'Note signed' : 'Note not signed' }}
+                </small>
+              </a>
             </li>
           } @empty {
             <li>No sessions yet.</li>
@@ -102,7 +124,28 @@
       </section>
     }
     @case ('Notes') {
-      <p class="card customCard">Writing and reading session notes arrives in the next step.</p>
+      <section class="card customCard">
+        <ul class="plain">
+          @for (session of noted(); track session.id) {
+            <li>
+              <a class="row-link" [routerLink]="['/admin/sessions', session.id]">
+                <strong>Session {{ session.session_number }}</strong> ·
+                {{ session.starts_at | date: 'd MMM y' : zone }}
+                <small class="muted">
+                  {{ session.note_status === 'signed' ? 'Signed' : 'Draft' }}
+                </small>
+              </a>
+            </li>
+          } @empty {
+            <li>No notes yet.</li>
+          }
+        </ul>
+        @if (sessions().length < sessionCount()) {
+          <button type="button" class="btn btn-phoenix-outline w-100" (click)="moreSessions()">
+            Show more
+          </button>
+        }
+      </section>
     }
     @case ('Details') {
       <section class="card customCard">

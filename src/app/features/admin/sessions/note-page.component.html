@@ -1,0 +1,160 @@
+@if (error()) {
+  <p class="alert alert-danger" role="alert">{{ error() }}</p>
+}
+@if (session(); as s) {
+  @if (client(); as c) {
+    <p><a class="back" [routerLink]="['/admin/clients', c.id]">← Client file</a></p>
+    <h1>
+      <span class="client-name">{{ c.full_name }}</span>
+      @if (c.risk_flag) {
+        <span role="img" aria-label="Risk concern">⚠️</span>
+      }
+    </h1>
+  }
+  <section class="card customCard">
+    <p class="mb-2">
+      <strong>Session {{ s.session_number }}</strong> ·
+      {{ s.starts_at | date: 'EEE d MMM y, h:mm a' : zone }}
+      <br />
+      <span class="muted"
+        >{{ s.duration_minutes }} min · {{ modes[s.mode] }} · {{ attendance[s.attendance] }}</span
+      >
+    </p>
+    @if (editing()) {
+      <app-session-form [session]="s" [busy]="busy()" (save)="saveDetails($event)" />
+      <button
+        type="button"
+        class="btn btn-phoenix-outline w-100 mt-2"
+        (click)="changeDetails(false)"
+      >
+        Cancel
+      </button>
+    } @else {
+      <button type="button" class="btn btn-phoenix-outline" (click)="changeDetails(true)">
+        Change details
+      </button>
+    }
+  </section>
+}
+
+@if (draft(); as d) {
+  @if (d.state() === 'conflict') {
+    <div class="alert alert-danger" role="alert">
+      <p>
+        <strong>This note changed elsewhere.</strong> Nothing more is being saved. Copy anything you
+        need from the boxes below first: reloading replaces it.
+      </p>
+      <button type="button" class="btn btn-phoenix" (click)="reload()">Reload</button>
+    </div>
+  }
+  <form [formGroup]="d.form" (focusout)="save()">
+    @for (box of boxes; track box.name) {
+      <label class="field">
+        <span>{{ box.label }}</span>
+        <textarea
+          class="form-control"
+          [formControlName]="box.name"
+          [attr.name]="box.name"
+          cdkTextareaAutosize
+          cdkAutosizeMinRows="3"
+          maxlength="20000"
+        ></textarea>
+      </label>
+    }
+    <label class="check">
+      <input class="form-check-input" type="checkbox" formControlName="risk_concern" />
+      ⚠️ Risk concern this session
+    </label>
+  </form>
+  <p class="status muted" aria-live="polite">
+    @switch (d.state()) {
+      @case ('unsaved') {
+        Not saved yet
+      }
+      @case ('saving') {
+        Saving…
+      }
+      @case ('saved') {
+        Saved · {{ d.savedAt() | date: 'HH:mm' : zone }}
+      }
+      @case ('failed') {
+        <span class="failed">Not saved. {{ d.problem() }} Trying again shortly.</span>
+      }
+      @case ('untouched') {
+        Saves by itself as you write.
+      }
+    }
+  </p>
+  <button
+    type="button"
+    class="btn btn-phoenix w-100"
+    [disabled]="busy() || d.state() === 'conflict'"
+    (click)="askToSign()"
+  >
+    Sign note
+  </button>
+
+  @if (confirming()) {
+    <app-dialog heading="Sign this note?" (dismissed)="keepDraft()">
+      <p>Once signed it cannot be changed. You can only add an addendum below it.</p>
+      @if (stillScheduled()) {
+        <label class="check">
+          <input class="form-check-input" type="checkbox" [formControl]="markAttended" />
+          Also mark the session as attended
+        </label>
+      }
+      <div class="d-grid gap-2">
+        <button type="button" class="btn btn-phoenix" (click)="sign()">Sign note</button>
+        <button type="button" class="btn btn-phoenix-outline" (click)="keepDraft()">
+          Keep editing
+        </button>
+      </div>
+    </app-dialog>
+  }
+} @else if (note(); as n) {
+  @if (n.status === 'signed') {
+    <p class="muted">Signed {{ n.signed_at | date: 'd MMM y, h:mm a' : zone }}</p>
+    @if (n.risk_concern) {
+      <p class="alert alert-danger">⚠️ Risk concern this session</p>
+    }
+    @for (box of boxes; track box.name) {
+      <section class="card customCard">
+        <h2>{{ box.label }}</h2>
+        <p class="text">{{ n[box.name] || 'Nothing written.' }}</p>
+      </section>
+    }
+    @for (item of n.addenda; track item.id) {
+      <section class="card customCard addendum">
+        <h2>Addendum · {{ item.created_at | date: 'd MMM y, h:mm a' : zone }}</h2>
+        <p class="text">{{ item.body }}</p>
+      </section>
+    }
+    @if (adding()) {
+      <label class="field">
+        <span>Addendum</span>
+        <textarea
+          class="form-control"
+          [formControl]="addendum"
+          cdkTextareaAutosize
+          cdkAutosizeMinRows="3"
+          maxlength="20000"
+        ></textarea>
+      </label>
+      <p class="muted">An addendum cannot be changed once added.</p>
+      <div class="d-grid gap-2">
+        <button type="button" class="btn btn-phoenix" [disabled]="busy()" (click)="addAddendum()">
+          Add to the note
+        </button>
+        <button type="button" class="btn btn-phoenix-outline" (click)="startAddendum(false)">
+          Cancel
+        </button>
+      </div>
+    } @else {
+      <button type="button" class="btn btn-phoenix-outline w-100" (click)="startAddendum(true)">
+        Add addendum
+      </button>
+    }
+  }
+} @else if (!error()) {
+  <p class="muted">Loading…</p>
+}

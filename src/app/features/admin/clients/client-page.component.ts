@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -48,6 +48,16 @@ export class ClientPageComponent {
   protected readonly client = signal<Client | null>(null);
   protected readonly sessions = signal<TherapySession[]>([]);
   protected readonly sessionCount = signal(0);
+  /** Sessions with something to read or write: signed, or already begun and attended. */
+  protected readonly noted = computed(() =>
+    this.sessions().filter(
+      (session) =>
+        session.note_status === 'signed' ||
+        (new Date(session.starts_at) <= new Date() &&
+          session.attendance !== 'cancelled' &&
+          session.attendance !== 'no_show'),
+    ),
+  );
   protected readonly tab = signal<Tab>('Overview');
   protected readonly editing = signal(false);
   protected readonly closing = signal(false);

@@ -9,11 +9,22 @@
   <a routerLink="/admin/clients" routerLinkActive="current">
     <i class="bi bi-people" aria-hidden="true"></i> Clients
   </a>
+  <button type="button" class="add" (click)="openAdd(true)">
+    <i class="bi bi-plus-circle-fill" aria-hidden="true"></i> Add
+  </button>
   <a routerLink="/admin/more" routerLinkActive="current">
     <i class="bi bi-list" aria-hidden="true"></i> More
   </a>
 </nav>
 <main>
+  <div class="add-row">
+    <button type="button" class="btn btn-phoenix" (click)="openAdd(true)">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i> Add
+    </button>
+  </div>
   <router-outlet />
 </main>
+@if (adding()) {
+  <app-add-menu (done)="openAdd(false)" />
+}
 <app-idle-warning />
