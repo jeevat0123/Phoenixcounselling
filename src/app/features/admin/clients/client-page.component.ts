@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { EMPTY, Observable, catchError, forkJoin, of, switchMap, tap } from 'rxjs';
 import { errorMessage } from '../core/api-error';
 import { ApiService } from '../core/api.service';
+import { AuthStore } from '../core/auth.store';
 import { ClientChanges } from '../core/clients.store';
 import { Client, ClientInput, TherapySession } from '../core/models';
 import { ToastService } from '../core/toast.service';
@@ -36,6 +37,7 @@ export class ClientPageComponent {
   private readonly api = inject(ApiService);
   private readonly changes = inject(ClientChanges);
   private readonly toasts = inject(ToastService);
+  protected readonly auth = inject(AuthStore);
 
   protected readonly tabs = TABS;
   protected readonly statuses = STATUS_LABELS;

@@ -1,0 +1,58 @@
+name: Admin checks
+
+# Checks only. Nothing here deploys.
+on:
+  pull_request:
+    paths:
+      - 'admin-api/**'
+      - 'src/app/features/admin/**'
+      - '.github/workflows/admin.yaml'
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin-api
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - run: uv sync --locked
+      - run: uv run ruff format --check .
+      - run: uv run ruff check .
+      - run: uv run mypy app
+      - run: uv run pytest
+      - run: uv run coverage report --include='app/auth/*,app/core/crypto.py,app/audit/*' --fail-under=95
+      - name: Migrations go up, down and up again
+        env:
+          ADMIN_DATABASE_URL: sqlite+aiosqlite:///./data/ci.db
+          ADMIN_ACTIVE_KEY_ID: k1
+        run: |
+          ADMIN_DATA_KEYS="{\"k1\":\"$(openssl rand -base64 32)\"}"
+          export ADMIN_DATA_KEYS
+          uv run alembic upgrade head
+          uv run alembic downgrade base
+          uv run alembic upgrade head
+
+  screens:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run test:ci
+      - run: npm run build
+      # The only build that includes /admin.
+      - run: npx ng build --configuration development

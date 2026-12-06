@@ -186,6 +186,15 @@
             </dd>
           </dl>
           <button type="button" class="btn btn-phoenix w-100" (click)="edit()">Edit details</button>
+          @if (auth.isAdmin()) {
+            <a
+              class="btn btn-phoenix-outline w-100 mt-2"
+              routerLink="/admin/more/log"
+              [queryParams]="{ client: c.id }"
+            >
+              Access log for this file
+            </a>
+          }
         }
       </section>
 

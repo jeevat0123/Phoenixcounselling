@@ -25,6 +25,56 @@ export interface TrustedDevice {
   expires_at: string;
 }
 
+/** An account, as the admin sees it. */
+export interface Account {
+  id: string;
+  email: string;
+  full_name: string;
+  role: Role;
+  is_active: boolean;
+  mfa_enabled: boolean;
+  must_change_password: boolean;
+  last_login_at: string | null;
+  created_at: string;
+}
+
+export interface AccountInput {
+  email: string;
+  full_name: string;
+  role: Role;
+}
+
+export interface AccountChange {
+  is_active?: boolean;
+  reset_mfa?: boolean;
+}
+
+/** One line of the access log. */
+export interface AuditEntry {
+  id: string;
+  at: string;
+  action: string;
+  user_id: string | null;
+  user_name: string | null;
+  entity_type: string | null;
+  entity_id: string | null;
+  client_id: string | null;
+  client_code: string | null;
+  client_name: string | null;
+  ip: string | null;
+  user_agent: string | null;
+  detail: Record<string, string | number | boolean | null>;
+}
+
+export interface AuditQuery {
+  user_id?: string;
+  client_id?: string;
+  action?: string;
+  date_from?: string;
+  date_to?: string;
+  page?: number;
+}
+
 export interface ItemList<T> {
   items: T[];
   total: number;

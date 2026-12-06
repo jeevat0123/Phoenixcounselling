@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { errorMessage } from '../core/api-error';
 import { ApiService } from '../core/api.service';
 import { AuthStore } from '../core/auth.store';
@@ -12,7 +13,7 @@ import { PasswordFormComponent } from '../shared/password-form.component';
 
 @Component({
   selector: 'app-more-page',
-  imports: [DatePipe, PasswordFormComponent],
+  imports: [DatePipe, PasswordFormComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './more-page.component.html',
   styles: `

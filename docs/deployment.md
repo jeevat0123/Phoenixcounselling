@@ -9,6 +9,9 @@ Repository secrets used: `HOST`, `USERNAME`, `PORT`, `KEY`, `SSH_PASS_PHRASE`.
 
 This version of the workflow has not yet been run.
 
+A second workflow, `admin.yaml`, runs checks for the records app on pull requests that touch it.
+It deploys nothing.
+
 ## Build output
 
 ```

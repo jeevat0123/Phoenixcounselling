@@ -67,12 +67,14 @@ Do not add a link from a public page into `/admin`, or a third-party script to t
 | `/admin/sessions/:id`    | A session and its note: four boxes that save themselves, sign, addenda           |
 | `/admin/add/note`        | Quick note: choose a client, then write                                          |
 | `/admin/add/session`     | New session: choose a client, date and time                                      |
+| `/admin/more/accounts`   | Admin: list, create, disable, enable, reset authenticator                        |
+| `/admin/more/log`        | Admin: access log with filters, newest first; also per client from its Details   |
 | `/admin/more`            | Profile, privacy mode, password, trusted devices, sign out                       |
 
 The **Add** button (bottom bar on phones, top right on laptops) offers Quick note, New session and
-New client. A client's file has New note and, on the Sessions tab, New session. Account and access
-log screens arrive in step 10. Permanent deletion of a client has no button; it is possible only
-through the API, by the admin.
+New client. A client's file has New note and, on the Sessions tab, New session. Permanent deletion
+of a client has no button; it is possible only through the API, by the admin. Changing someone's
+role has no button either.
 
 ## Notes and sessions
 

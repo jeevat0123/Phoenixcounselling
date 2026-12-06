@@ -2,6 +2,7 @@
 
 import asyncio
 from collections.abc import Awaitable, Callable
+from pathlib import Path
 from typing import Annotated
 
 import typer
@@ -13,8 +14,8 @@ from app.audit.service import RequestInfo
 from app.auth import users
 from app.auth.models import Role
 from app.core import crypto
-from app.core.config import load_settings
-from app.core.database import Database
+from app.core.config import Settings, load_settings
+from app.core.database import Database, backup_sqlite
 
 # Rich tracebacks can print local variables, which here may hold secrets.
 cli = typer.Typer(no_args_is_help=True, add_completion=False, pretty_exceptions_enable=False)
@@ -28,11 +29,15 @@ def _fail(message: str) -> typer.Exit:
     return typer.Exit(1)
 
 
-def _run(work: Callable[[AsyncSession], Awaitable[object]]) -> None:
+def _settings() -> Settings:
     try:
-        settings = load_settings()
+        return load_settings()
     except ValidationError as error:
         raise _fail(f"Settings are incomplete (run this from admin-api/):\n{error}") from None
+
+
+def _run(work: Callable[[AsyncSession], Awaitable[object]]) -> None:
+    settings = _settings()
     crypto.configure(crypto.Keyring.from_settings(settings))
 
     async def main() -> None:
@@ -60,6 +65,18 @@ def main() -> None:
 def generate_key_command() -> None:
     """Print a new encryption key for ADMIN_DATA_KEYS."""
     typer.echo(crypto.generate_key())
+
+
+@cli.command("backup")
+def backup_command(
+    to: Annotated[Path, typer.Option(help="The new backup file. It must not exist yet.")],
+) -> None:
+    """Copy the database into one file. The encryption keys are not in it."""
+    try:
+        backup_sqlite(_settings().database_url, to)
+    except ValueError as error:
+        raise _fail(str(error)) from None
+    typer.echo(f"Backup written to {to}. It holds client details: keep it somewhere encrypted.")
 
 
 @cli.command("create-user")

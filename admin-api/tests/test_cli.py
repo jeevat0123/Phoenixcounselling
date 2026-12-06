@@ -118,3 +118,32 @@ def test_missing_settings_are_explained(monkeypatch: pytest.MonkeyPatch) -> None
     result = run(CREATE)
     assert result.exit_code == 1
     assert "Settings are incomplete" in result.output
+
+
+def test_backup_is_a_private_complete_copy(
+    alembic_config: Config, database_url: str, tmp_path: Path
+) -> None:
+    assert run(CREATE).exit_code == 0
+    copy = tmp_path / "copy.db"
+    result = run(["backup", "--to", str(copy)])
+    assert result.exit_code == 0, result.output
+    assert copy.stat().st_mode & 0o777 == 0o600
+    [user], actions = stored_users(f"sqlite+aiosqlite:///{copy}")
+    assert (user.email, actions) == (EMAIL, ["user.created"])
+
+
+def test_backup_never_overwrites(alembic_config: Config, tmp_path: Path) -> None:
+    copy = tmp_path / "copy.db"
+    copy.write_text("keep me")
+    result = run(["backup", "--to", str(copy)])
+    assert result.exit_code == 1
+    assert "already exists" in result.output
+    assert copy.read_text() == "keep me"
+    assert run(["backup", "--to", str(tmp_path / "no" / "copy.db")]).exit_code == 1
+
+
+def test_backup_needs_a_database(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    for url in (f"sqlite+aiosqlite:///{tmp_path}/none.db", "sqlite+aiosqlite:///:memory:"):
+        monkeypatch.setenv("ADMIN_DATABASE_URL", url)
+        assert run(["backup", "--to", str(tmp_path / "copy.db")]).exit_code == 1
+    assert not (tmp_path / "copy.db").exists()

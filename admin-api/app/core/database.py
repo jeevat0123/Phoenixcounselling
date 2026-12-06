@@ -2,6 +2,7 @@
 
 import contextlib
 import os
+import sqlite3
 from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
@@ -32,6 +33,31 @@ def secure_sqlite_file(url: str) -> None:
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     os.close(os.open(path, os.O_CREAT | os.O_RDWR, 0o600))
     path.chmod(0o600)
+
+
+def backup_sqlite(url: str, destination: Path) -> None:
+    """A complete copy, safe to take while the API is running, readable by its owner only."""
+    parsed = make_url(url)
+    if parsed.get_backend_name() != "sqlite" or parsed.database in (None, "", ":memory:"):
+        raise ValueError("Only a SQLite file can be backed up this way.")
+    source = Path(str(parsed.database))
+    if not source.is_file():
+        raise ValueError("There is no database yet.")
+    try:
+        os.close(os.open(destination, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
+    except FileExistsError:
+        raise ValueError("That file already exists. Choose a new name.") from None
+    except OSError:
+        raise ValueError("That file cannot be created. Check the folder.") from None
+    try:
+        with (
+            contextlib.closing(sqlite3.connect(source)) as live,
+            contextlib.closing(sqlite3.connect(destination)) as copy,
+        ):
+            live.backup(copy)
+    except sqlite3.Error:
+        destination.unlink()
+        raise ValueError("The backup failed. Nothing was saved.") from None
 
 
 def _apply_sqlite_pragmas(dbapi_connection: Any, _record: object) -> None:

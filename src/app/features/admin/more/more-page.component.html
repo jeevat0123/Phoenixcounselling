@@ -8,6 +8,16 @@
   </section>
 }
 
+@if (auth.isAdmin()) {
+  <section class="card customCard">
+    <h2>Admin</h2>
+    <div class="d-grid gap-2">
+      <a class="btn btn-phoenix-outline" routerLink="/admin/more/accounts">Accounts</a>
+      <a class="btn btn-phoenix-outline" routerLink="/admin/more/log">Access log</a>
+    </div>
+  </section>
+}
+
 <section class="card customCard">
   <h2>Privacy</h2>
   <label class="check">

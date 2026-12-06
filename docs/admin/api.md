@@ -63,6 +63,7 @@ uv run phoenix-admin reset-mfa --email you@example.com
 uv run phoenix-admin reset-password --email you@example.com   # forgotten password
 uv run phoenix-admin disable-user --email you@example.com
 uv run phoenix-admin generate-key
+uv run phoenix-admin backup --to /path/new-file.db            # see runbook.md
 ```
 
 Roles are `admin` and `counsellor`. `create-user` and `reset-password` ask for the password (12 to

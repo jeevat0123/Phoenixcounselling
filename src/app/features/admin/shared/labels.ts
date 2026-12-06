@@ -1,7 +1,12 @@
-import { Attendance, ClientStatus, SessionMode } from '../core/models';
+import { Attendance, ClientStatus, Role, SessionMode } from '../core/models';
 
 /** Dates are shown in the practice's time, whatever the device is set to. */
 export const PRACTICE_ZONE = '+0530';
+
+export const ROLE_LABELS: Record<Role, string> = {
+  admin: 'Admin',
+  counsellor: 'Counsellor',
+};
 
 export const STATUS_LABELS: Record<ClientStatus, string> = {
   enquiry: 'Enquiry',

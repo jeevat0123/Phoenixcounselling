@@ -3,17 +3,18 @@
 A private records app for the practice: clients, therapy sessions and notes. It holds highly
 sensitive health data. It is separate from the public website and runs locally only for now.
 
-| Document                           | Contents                                   |
-| ---------------------------------- | ------------------------------------------ |
-| [plan.md](plan.md)                 | The Phase 1 plan, security rules and steps |
-| [architecture.md](architecture.md) | How the backend is put together            |
-| [security.md](security.md)         | Encryption keys, rotation, the access log  |
-| [api.md](api.md)                   | Routes, sign-in flow and command line      |
-| [ui.md](ui.md)                     | The screens: running them, privacy rules   |
-| [data-model.md](data-model.md)     | Tables and which columns are encrypted     |
+| Document                           | Contents                                      |
+| ---------------------------------- | --------------------------------------------- |
+| [plan.md](plan.md)                 | The Phase 1 plan, security rules and steps    |
+| [architecture.md](architecture.md) | How the backend is put together               |
+| [security.md](security.md)         | Encryption keys, rotation, the access log     |
+| [api.md](api.md)                   | Routes, sign-in flow and command line         |
+| [runbook.md](runbook.md)           | Running it, accounts, backup, restore, losses |
+| [ui.md](ui.md)                     | The screens: running them, privacy rules      |
+| [data-model.md](data-model.md)     | Tables and which columns are encrypted        |
 
-**Progress:** steps 1 to 9 are built: the whole backend, and screens for sign-in, settings, Today,
-clients, sessions and notes. Account and access log screens and the runbook come next.
+**Progress:** Phase 1 (all ten steps of the plan) is built. Before real client details go in, do
+the four things at the top of [runbook.md](runbook.md).
 
 ## Setup
 

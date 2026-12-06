@@ -2,7 +2,12 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
+  Account,
+  AccountChange,
+  AccountInput,
   Addendum,
+  AuditEntry,
+  AuditQuery,
   Client,
   ClientInput,
   ClientQuery,
@@ -17,6 +22,17 @@ import {
   Today,
   TrustedDevice,
 } from './models';
+
+/** The query parameters that have a value. */
+function given(query: object): HttpParams {
+  let params = new HttpParams();
+  for (const [name, value] of Object.entries(query)) {
+    if (value !== undefined && value !== '') {
+      params = params.set(name, String(value));
+    }
+  }
+  return params;
+}
 
 @Injectable()
 export class ApiService {
@@ -66,13 +82,7 @@ export class ApiService {
   }
 
   clients(query: ClientQuery): Observable<ItemList<ClientRow>> {
-    let params = new HttpParams();
-    for (const [name, value] of Object.entries(query)) {
-      if (value !== undefined && value !== '') {
-        params = params.set(name, String(value));
-      }
-    }
-    return this.http.get<ItemList<ClientRow>>('/api/clients', { params });
+    return this.http.get<ItemList<ClientRow>>('/api/clients', { params: given(query) });
   }
 
   client(id: string): Observable<Client> {
@@ -127,6 +137,22 @@ export class ApiService {
 
   addAddendum(sessionId: string, body: string): Observable<Addendum> {
     return this.http.post<Addendum>(`${this.sessionUrl(sessionId)}/note/addenda`, { body });
+  }
+
+  accounts(): Observable<ItemList<Account>> {
+    return this.http.get<ItemList<Account>>('/api/admin/users', { params: { page_size: 100 } });
+  }
+
+  createAccount(data: AccountInput): Observable<{ user: Account; temporary_password: string }> {
+    return this.http.post<{ user: Account; temporary_password: string }>('/api/admin/users', data);
+  }
+
+  changeAccount(id: string, change: AccountChange): Observable<Account> {
+    return this.http.patch<Account>(`/api/admin/users/${encodeURIComponent(id)}`, change);
+  }
+
+  accessLog(query: AuditQuery): Observable<ItemList<AuditEntry>> {
+    return this.http.get<ItemList<AuditEntry>>('/api/admin/audit', { params: given(query) });
   }
 
   private sessionUrl(id: string): string {
