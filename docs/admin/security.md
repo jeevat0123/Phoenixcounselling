@@ -15,7 +15,7 @@ mfa_pending session (5 minutes, MFA routes only)
       └── authenticator: 6-digit code or recovery code ─────────▶ active session
 
 active session ends after 15 idle minutes, 12 hours in all, logout, password change,
-reset-mfa or disable-user
+reset-password, reset-mfa or disable-user
 ```
 
 | Item            | How                                                                              |

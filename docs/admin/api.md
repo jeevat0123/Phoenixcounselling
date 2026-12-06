@@ -60,11 +60,14 @@ From `admin-api/`:
 ```bash
 uv run phoenix-admin create-user --email you@example.com --name "Your Name" --role admin
 uv run phoenix-admin reset-mfa --email you@example.com
+uv run phoenix-admin reset-password --email you@example.com   # forgotten password
 uv run phoenix-admin disable-user --email you@example.com
 uv run phoenix-admin generate-key
 ```
 
-Roles are `admin` and `counsellor`. `create-user` asks for the password (12 to 128 characters).
+Roles are `admin` and `counsellor`. `create-user` and `reset-password` ask for the password (12 to
+128 characters). `reset-password` keeps the authenticator and signs the account out everywhere; add
+`--temporary` when setting it for someone else, so that they must choose their own.
 
 ## Clients
 

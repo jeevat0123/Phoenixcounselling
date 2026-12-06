@@ -117,6 +117,19 @@ async def reset_mfa(db: AsyncSession, *, email: str, request: RequestInfo) -> No
     await db.commit()
 
 
+async def reset_password(
+    db: AsyncSession, *, email: str, password: str, request: RequestInfo, temporary: bool = False
+) -> None:
+    """For a forgotten password. Signs the account out everywhere; the authenticator stays."""
+    passwords.check_new_password(password)
+    user = await get_by_email(db, email)
+    user.password_hash = await passwords.hash_secret(password)
+    user.must_change_password = temporary
+    await revoke_all_access(db, user.id)
+    await _log(db, user, request, None, "password_reset")
+    await db.commit()
+
+
 async def disable_user(db: AsyncSession, *, email: str, request: RequestInfo) -> None:
     await disable(db, await get_by_email(db, email), request)
     await db.commit()

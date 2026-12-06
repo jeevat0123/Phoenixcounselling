@@ -87,6 +87,23 @@ def reset_mfa_command(email: Email) -> None:
     typer.echo("Authenticator removed. It is set up again at the next sign-in.")
 
 
+@cli.command("reset-password")
+def reset_password_command(
+    email: Email,
+    temporary: Annotated[
+        bool, typer.Option(help="Make the person choose a new password at their next sign-in.")
+    ] = False,
+) -> None:
+    """Set a new password for an account. Asks for it."""
+    password = typer.prompt("New password", hide_input=True, confirmation_prompt=True)
+    _run(
+        lambda db: users.reset_password(
+            db, email=email, password=password, temporary=temporary, request=COMMAND_LINE
+        )
+    )
+    typer.echo("Password changed. All sessions and trusted devices were signed out.")
+
+
 @cli.command("disable-user")
 def disable_user_command(email: Email) -> None:
     """Stop an account from signing in and end its sessions."""

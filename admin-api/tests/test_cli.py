@@ -9,6 +9,7 @@ from sqlalchemy import select
 from typer.testing import CliRunner
 
 from app.audit.models import AuditEvent
+from app.auth import passwords
 from app.auth.models import User
 from app.cli import cli
 from app.core import crypto
@@ -62,6 +63,22 @@ def test_create_reset_and_disable(alembic_config: Config, database_url: str) -> 
     assert sorted(actions) == ["user.created", "user.updated", "user.updated"]
 
 
+@pytest.mark.parametrize("temporary", [False, True])
+def test_reset_password(alembic_config: Config, database_url: str, temporary: bool) -> None:
+    assert run(CREATE).exit_code == 0
+    [before], _ = stored_users(database_url)
+    flag = ["--temporary"] if temporary else []
+    new = "another-long-password"
+    result = run(["reset-password", "--email", EMAIL, *flag], new)
+    assert result.exit_code == 0, result.output
+    assert new not in result.output
+    [after], actions = stored_users(database_url)
+    assert after.password_hash != before.password_hash
+    assert asyncio.run(passwords.verify_secret(after.password_hash, new))
+    assert after.must_change_password is temporary
+    assert actions.count("user.updated") == 1
+
+
 @pytest.mark.parametrize(
     ("args", "password", "message"),
     [
@@ -70,6 +87,8 @@ def test_create_reset_and_disable(alembic_config: Config, database_url: str) -> 
         (["create-user", "--email", EMAIL, "--name", " ", "--role", "admin"], PASSWORD, "name"),
         (["disable-user", "--email", EMAIL], PASSWORD, "No account"),
         (["reset-mfa", "--email", EMAIL], PASSWORD, "No account"),
+        (["reset-password", "--email", EMAIL], PASSWORD, "No account"),
+        (["reset-password", "--email", EMAIL], "too-short", "12 to 128"),
     ],
 )
 def test_problems_are_explained(
