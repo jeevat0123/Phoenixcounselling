@@ -9,3 +9,5 @@ admin-api/.mypy_cache
 admin-api/.ruff_cache
 admin-web/dist
 admin-web/.angular
+admin-web/out-tsc
+admin-web/coverage
