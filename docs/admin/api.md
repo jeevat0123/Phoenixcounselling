@@ -36,8 +36,9 @@ All routes are under `/api` and use JSON. In `local`, <http://127.0.0.1:8000/api
 | `DELETE /auth/devices/{id}` | active  |                                    | `204`                                |
 | `POST /auth/password`       | active  | `current_password`, `new_password` | `204`                                |
 
-`/auth/me` returns `id`, `email`, `full_name`, `role`, `mfa_enabled`, `recovery_codes_left` and
-`idle_seconds_left`. Calling it counts as activity.
+`/auth/me` returns `id`, `email`, `full_name`, `role`, `mfa_enabled`, `must_change_password`,
+`recovery_codes_left` and `idle_seconds_left`. Calling it counts as activity. A new password must
+differ from the current one.
 
 `code` in `/auth/mfa/verify` is either the six digits from the authenticator app or a recovery code.
 
@@ -123,3 +124,49 @@ never clears a flag. The save and sign replies leave `addenda` empty.
 
 **Access log:** creating and changing sessions, and opening, saving, signing and adding to notes,
 are recorded. Session lists and details hold no note text and are not recorded.
+
+## Today and search
+
+Names and times only, never note text. These views are not recorded in the access log.
+
+| Method and path        | Returns                                                                      |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| `GET /dashboard/today` | `date`, `next`, `today`, `drafts`, `flagged`, `follow_ups`                   |
+| `GET /search?q=`       | `{items, total}` of client list rows, closed files included (`page_size` 10) |
+
+"Today" is the date in India (`Asia/Kolkata`).
+
+| Part         | Contents                                                                                  |
+| ------------ | ----------------------------------------------------------------------------------------- |
+| `next`       | The scheduled session running now or coming soonest, else `null`                          |
+| `today`      | All of today's sessions in time order, whatever their attendance                          |
+| `drafts`     | Unsigned notes of sessions that have begun and were not cancelled or missed, oldest first |
+| `flagged`    | Clients with a risk flag whose file is not closed                                         |
+| `follow_ups` | Active clients with no scheduled session from today on; longest unseen first              |
+
+`drafts`, `flagged` and `follow_ups` are `{items, total}` with at most 20 items. A session item has
+`session_id`, `client_id`, `client_code`, `client_name`, `risk_flag`, `session_number`,
+`starts_at`, `duration_minutes`, `mode`, `attendance` and `note_status`. A follow-up has `client`
+and `last_session_at` (the last attended session, or `null`).
+
+## Admin
+
+Only the `admin` role; others get `403`.
+
+| Method and path           | Does                                     | Returns                             |
+| ------------------------- | ---------------------------------------- | ----------------------------------- |
+| `GET /admin/users`        | List accounts                            | `{items, total}`                    |
+| `POST /admin/users`       | Create from `email`, `full_name`, `role` | `201`, `{user, temporary_password}` |
+| `PATCH /admin/users/{id}` | Any of `is_active`, `role`, `reset_mfa`  | the user                            |
+| `GET /admin/audit`        | The access log, newest first             | `{items, total}`                    |
+
+**Temporary passwords** are shown once. The new user signs in with it, sets up an authenticator and
+must then change the password: until then `/auth/me` reports `must_change_password`, and everything
+except `/auth/password` and `/auth/logout` answers `403`.
+
+You cannot change your own account here, so that the only admin cannot lock everyone out. The
+command line can.
+
+**Access log parameters:** `user_id`, `client_id`, `action`, `date_from`, `date_to` (whole days in
+India, both included), `page`, `page_size` (50, at most 100). Each entry has the time, action, user
+and name, entity, client with code and name (empty once deleted), address, browser and `detail`.

@@ -46,6 +46,7 @@ async def create_user(
     password: str,
     request: RequestInfo,
     actor: uuid.UUID | None = None,
+    temporary: bool = False,
 ) -> User:
     email, full_name = normalise_email(email), full_name.strip()
     local, _, domain = email.partition("@")
@@ -61,6 +62,7 @@ async def create_user(
         full_name=full_name,
         role=role,
         password_hash=await passwords.hash_secret(password),
+        must_change_password=temporary,
     )
     db.add(user)
     await db.flush()
@@ -69,25 +71,52 @@ async def create_user(
     return user
 
 
-async def reset_mfa(
-    db: AsyncSession, *, email: str, request: RequestInfo, actor: uuid.UUID | None = None
+# The functions below change one account and leave the commit to the caller.
+
+
+async def remove_mfa(
+    db: AsyncSession, user: User, request: RequestInfo, actor: uuid.UUID | None = None
 ) -> None:
     """The user sets up an authenticator again at their next sign-in."""
-    user = await get_by_email(db, email)
     user.totp_secret = None
     user.totp_last_step = None
     user.mfa_enabled_at = None
     await db.execute(delete(RecoveryCode).where(RecoveryCode.user_id == user.id))
     await revoke_all_access(db, user.id)
     await _log(db, user, request, actor, "mfa_reset")
-    await db.commit()
 
 
-async def disable_user(
-    db: AsyncSession, *, email: str, request: RequestInfo, actor: uuid.UUID | None = None
+async def disable(
+    db: AsyncSession, user: User, request: RequestInfo, actor: uuid.UUID | None = None
 ) -> None:
-    user = await get_by_email(db, email)
     user.is_active = False
     await revoke_all_access(db, user.id)
     await _log(db, user, request, actor, "disabled")
+
+
+async def enable(
+    db: AsyncSession, user: User, request: RequestInfo, actor: uuid.UUID | None = None
+) -> None:
+    user.is_active = True
+    await _log(db, user, request, actor, "enabled")
+
+
+async def change_role(
+    db: AsyncSession,
+    user: User,
+    role: Role,
+    request: RequestInfo,
+    actor: uuid.UUID | None = None,
+) -> None:
+    user.role = role
+    await _log(db, user, request, actor, f"role_{role}")
+
+
+async def reset_mfa(db: AsyncSession, *, email: str, request: RequestInfo) -> None:
+    await remove_mfa(db, await get_by_email(db, email), request)
+    await db.commit()
+
+
+async def disable_user(db: AsyncSession, *, email: str, request: RequestInfo) -> None:
+    await disable(db, await get_by_email(db, email), request)
     await db.commit()

@@ -63,6 +63,9 @@ ActiveSession = Annotated[service.SignedIn, Depends(active_session)]
 
 
 def current_user(signed_in: ActiveSession) -> User:
+    """A fully signed-in user. Someone with a temporary password may only change it first."""
+    if signed_in.user.must_change_password:
+        raise AppError(403, "Change your temporary password first.")
     return signed_in.user
 
 

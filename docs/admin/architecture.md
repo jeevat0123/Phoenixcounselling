@@ -19,6 +19,8 @@ admin-api/
     auth/              accounts, sign-in, sessions, trusted devices, permissions (security.md)
     clients/           client files: search, create, update, close, delete
     therapy/           therapy sessions, session notes and addenda
+    dashboard/         the Today screen data and search
+    admin/             account management (the access log route is in audit/)
     health/router.py   /api/health/live and /api/health/ready
     ai/                empty: the only place future AI calls may live
   migrations/          Alembic, batch mode

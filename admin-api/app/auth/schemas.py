@@ -45,6 +45,7 @@ class MeOut(BaseModel):
     full_name: str
     role: str
     mfa_enabled: bool
+    must_change_password: bool
     recovery_codes_left: int
     idle_seconds_left: int
 

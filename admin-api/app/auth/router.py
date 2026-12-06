@@ -83,13 +83,16 @@ async def logout(
 
 
 @router.get("/me")
-async def me(db: Db, settings: AppSettings, user: CurrentUser) -> schemas.MeOut:
+async def me(db: Db, settings: AppSettings, signed_in: ActiveSession) -> schemas.MeOut:
+    # Open to a temporary password too: this is how the app learns that it must be changed.
+    user = signed_in.user
     return schemas.MeOut(
         id=user.id,
         email=user.email,
         full_name=user.full_name,
         role=user.role,
         mfa_enabled=user.mfa_enabled,
+        must_change_password=user.must_change_password,
         recovery_codes_left=await service.recovery_codes_left(db, user),
         # This request counted as activity, so the whole idle period is ahead.
         idle_seconds_left=settings.session_idle_minutes * 60,

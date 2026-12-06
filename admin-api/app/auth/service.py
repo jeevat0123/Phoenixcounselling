@@ -387,10 +387,13 @@ async def change_password(
     attempt.succeeded = True
     try:
         passwords.check_new_password(new)
+        if new == current:
+            raise ValueError("The new password must be different.")
     except ValueError as error:
         await db.commit()
         raise AppError(400, str(error)) from None
     user.password_hash = await passwords.hash_secret(new)
+    user.must_change_password = False
     await revoke_all_access(db, user.id)
     issued = _open_session(db, settings, user, request, SessionState.ACTIVE)
     await _audit(db, AuditAction.PASSWORD_CHANGED, request, user)

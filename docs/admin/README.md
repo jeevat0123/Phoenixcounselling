@@ -11,8 +11,8 @@ sensitive health data. It is separate from the public website and runs locally o
 | [api.md](api.md)                   | Routes, sign-in flow and command line      |
 | [data-model.md](data-model.md)     | Tables and which columns are encrypted     |
 
-**Progress:** steps 1 to 5 are built: foundation, encryption and access log, sign-in, client files,
-and sessions with notes. There are no screens yet.
+**Progress:** steps 1 to 6 are built, which completes the backend: sign-in, client files, sessions
+with notes, the Today data, search and admin routes. There are no screens yet.
 
 ## Setup
 

@@ -9,6 +9,7 @@ from fastapi import Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.audit.models import IP_LENGTH, USER_AGENT_LENGTH, AuditAction, AuditEvent
+from app.core import clock
 
 MAX_DETAIL_ENTRIES = 10
 MAX_DETAIL_LENGTH = 64
@@ -70,6 +71,7 @@ async def record(
     """Add an event to the caller's transaction. The caller commits, so that a change and its
     log entry are saved together or not at all. Reads must commit too."""
     event = AuditEvent(
+        at=clock.now(),
         action=action.value,
         user_id=user_id,
         entity_type=entity_type,

@@ -43,13 +43,13 @@ and deleting a session whose note is signed. Deleting the whole client file remo
 
 ## Accounts
 
-| Table             | Columns                                                                                                                                             |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `users`           | `email` (unique), `full_name`, `role`, `password_hash`, `totp_secret` (encrypted), `totp_last_step`, `mfa_enabled_at`, `is_active`, `last_login_at` |
-| `recovery_codes`  | `user_id`, `code_hash`, `used_at`                                                                                                                   |
-| `auth_sessions`   | `user_id`, `token_hash`, `state`, `last_seen_at`, `expires_at`, `ip`, `user_agent`, `revoked_at`                                                    |
-| `trusted_devices` | `user_id`, `token_hash`, `label`, `last_used_at`, `expires_at`, `revoked_at`                                                                        |
-| `login_attempts`  | `email`, `ip`, `step`, `succeeded`, `at`                                                                                                            |
+| Table             | Columns                                                                                                                                                                     |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `users`           | `email` (unique), `full_name`, `role`, `password_hash`, `totp_secret` (encrypted), `totp_last_step`, `mfa_enabled_at`, `is_active`, `must_change_password`, `last_login_at` |
+| `recovery_codes`  | `user_id`, `code_hash`, `used_at`                                                                                                                                           |
+| `auth_sessions`   | `user_id`, `token_hash`, `state`, `last_seen_at`, `expires_at`, `ip`, `user_agent`, `revoked_at`                                                                            |
+| `trusted_devices` | `user_id`, `token_hash`, `label`, `last_used_at`, `expires_at`, `revoked_at`                                                                                                |
+| `login_attempts`  | `email`, `ip`, `step`, `succeeded`, `at`                                                                                                                                    |
 
 ## Access log
 
