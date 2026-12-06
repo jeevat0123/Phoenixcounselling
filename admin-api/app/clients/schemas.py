@@ -158,3 +158,13 @@ class ClientOut(ClientSummary):
 class ClientList(BaseModel):
     items: list[ClientSummary]
     total: int
+
+
+class ClientRow(ClientSummary):
+    last_session_at: datetime | None = None
+    next_session_at: datetime | None = None
+
+
+class ClientRowList(BaseModel):
+    items: list[ClientRow]
+    total: int

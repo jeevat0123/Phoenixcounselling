@@ -56,7 +56,10 @@ a {
 
 input[type='text'],
 input[type='email'],
-input[type='password'] {
+input[type='password'],
+input[type='date'],
+select,
+textarea {
   width: 100%;
   min-height: 44px;
   padding: 0.5rem 0.75rem;
@@ -64,6 +67,12 @@ input[type='password'] {
   border-radius: 8px;
   /* 16px stops phones zooming in on focus. */
   font: inherit;
+  background: var(--color-text-inverse);
+  color: var(--color-text);
+}
+
+textarea {
+  resize: vertical;
 }
 
 .check {
@@ -117,6 +126,47 @@ input[type='password'] {
   outline-offset: 2px;
 }
 
+a.button {
+  text-decoration: none;
+}
+
+a.button:not(.secondary) {
+  color: var(--color-text);
+}
+
+/* Rows of choices: list filters and the parts of a client file. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.chip {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: 22px;
+  background: var(--color-text-inverse);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.chip.on {
+  background: var(--color-green-dark);
+  border-color: var(--color-green-dark);
+  color: var(--color-text-inverse);
+}
+
+/* Links that stand on their own line need a finger-sized target. */
+.back,
+.back-line a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 .error {
   background: #fde8e8;
   border-left: 4px solid #b42318;
@@ -134,6 +184,11 @@ input[type='password'] {
   max-width: 26rem;
   margin: 0 auto;
   padding: 2rem 1rem;
+}
+
+/* A warning sign keeps its distance from the name before it. */
+[aria-label='Risk concern'] {
+  margin-left: 0.35rem;
 }
 
 /* Privacy mode hides client names from anyone looking over a shoulder. */

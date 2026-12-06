@@ -21,13 +21,17 @@ async def list_clients(
     flagged: bool | None = None,
     page: Annotated[int, Query(ge=1, le=100_000)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 25,
-) -> schemas.ClientList:
+) -> schemas.ClientRowList:
     items, total = await service.list_clients(
         db, user, q=q, status=status, flagged=flagged, page=page, page_size=page_size
     )
-    return schemas.ClientList(
-        items=[schemas.ClientSummary.model_validate(item) for item in items], total=total
-    )
+    times = await service.session_times(db, user, [item.id for item in items])
+    rows = []
+    for item in items:
+        row = schemas.ClientRow.model_validate(item)
+        row.last_session_at, row.next_session_at = times[item.id].last, times[item.id].next
+        rows.append(row)
+    return schemas.ClientRowList(items=rows, total=total)
 
 
 @router.post("", status_code=201)

@@ -2,6 +2,8 @@
 
 import uuid
 from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import datetime
 
 from sqlalchemy import ColumnElement, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,6 +16,7 @@ from app.clients.models import CODE_COUNTER, Client, ClientStatus, Counter
 from app.clients.schemas import ClientCreate, ClientUpdate
 from app.core import clock
 from app.core.errors import AppError
+from app.therapy.models import Attendance, TherapySession
 
 
 async def _log(
@@ -104,6 +107,39 @@ async def list_clients(
         .offset((page - 1) * page_size)
     )
     return (await db.scalars(query)).all(), total or 0
+
+
+@dataclass(frozen=True)
+class SessionTimes:
+    last: datetime | None = None
+    next: datetime | None = None
+
+
+async def session_times(
+    db: AsyncSession, user: User, client_ids: Sequence[uuid.UUID]
+) -> dict[uuid.UUID, SessionTimes]:
+    """For list rows: the last attended session and the next one still to come."""
+    require(user, Permission.CLINICAL_READ)
+
+    async def pick(
+        chosen: ColumnElement[datetime], *where: ColumnElement[bool]
+    ) -> dict[uuid.UUID, datetime]:
+        query = (
+            select(TherapySession.client_id, chosen)
+            .where(TherapySession.client_id.in_(client_ids), *where)
+            .group_by(TherapySession.client_id)
+        )
+        return {client_id: at for client_id, at in await db.execute(query)}
+
+    last = await pick(
+        func.max(TherapySession.starts_at), TherapySession.attendance == Attendance.ATTENDED
+    )
+    upcoming = await pick(
+        func.min(TherapySession.starts_at),
+        TherapySession.attendance == Attendance.SCHEDULED,
+        TherapySession.starts_at >= clock.now(),
+    )
+    return {i: SessionTimes(last.get(i), upcoming.get(i)) for i in client_ids}
 
 
 async def create_client(

@@ -86,7 +86,8 @@ Both roles can do everything here except delete.
 **List parameters:** `q`, `status`, `flagged`, `page` (from 1), `page_size` (25, at most 100).
 `q` matches part of the name, preferred name or code in any case, and part of the phone number
 ignoring spaces. Results are in name order. A list row has `id`, `code`, `full_name`,
-`preferred_name`, `phone`, `status`, `risk_flag` and `tags`, and no clinical text.
+`preferred_name`, `phone`, `status`, `risk_flag`, `tags`, `last_session_at` (last attended) and
+`next_session_at` (next scheduled), and no clinical text.
 
 **Fields:** see [data-model.md](data-model.md). `full_name` and `phone` are required. Phone numbers
 hold digits, spaces and a leading `+`. Empty strings are saved as empty. In `PATCH`, send `null`

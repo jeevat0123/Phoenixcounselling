@@ -33,11 +33,20 @@ are one origin. It listens on this computer only; using it from a phone needs ho
 | `/mfa`             | Authenticator or recovery code, "trust this device"                              |
 | `/mfa/setup`       | First sign-in: QR code, typed key, confirm, then the recovery codes (shown once) |
 | `/change-password` | Required after a temporary password                                              |
-| `/`                | Today (placeholder until step 8)                                                 |
-| `/clients`         | Clients (placeholder until step 8)                                               |
+| `/`                | Today: next session, today's list, "Needs attention"                             |
+| `/clients`         | List with search and filter chips; on a laptop it stays beside the open file     |
+| `/clients/new`     | Name and phone, with "Add more details" for the rest                             |
+| `/clients/:id`     | Call and WhatsApp; Overview, Sessions, Notes, Details (edit, close, reopen)      |
 | `/more`            | Profile, privacy mode, password, trusted devices, sign out                       |
 
-The add button arrives in step 9; account and access log screens in step 10.
+Session and note screens with the add button arrive in step 9, so for now sessions can only be
+looked at and the Notes tab is empty. Account and access log screens arrive in step 10. Permanent
+deletion of a client has no button; it is possible only through the API, by the admin.
+
+**Closing a file** asks for a reason and offers undo for a few seconds; undo puts the earlier status
+back. **Search** looks through all files, closed ones too, and ignores the chosen chip. **Editing**
+sends only the fields that changed. Names and search words never appear in page addresses or titles.
+WhatsApp links treat a ten-digit number without `+` as Indian. Dates show in Indian time.
 
 ## How it behaves
 

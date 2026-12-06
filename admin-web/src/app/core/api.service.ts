@@ -1,7 +1,18 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ItemList, LoginResult, Me, TrustedDevice } from './models';
+import {
+  Client,
+  ClientInput,
+  ClientQuery,
+  ClientRow,
+  ItemList,
+  LoginResult,
+  Me,
+  TherapySession,
+  Today,
+  TrustedDevice,
+} from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -44,5 +55,49 @@ export class ApiService {
       current_password: currentPassword,
       new_password: newPassword,
     });
+  }
+
+  today(): Observable<Today> {
+    return this.http.get<Today>('/api/dashboard/today');
+  }
+
+  clients(query: ClientQuery): Observable<ItemList<ClientRow>> {
+    let params = new HttpParams();
+    for (const [name, value] of Object.entries(query)) {
+      if (value !== undefined && value !== '') {
+        params = params.set(name, String(value));
+      }
+    }
+    return this.http.get<ItemList<ClientRow>>('/api/clients', { params });
+  }
+
+  client(id: string): Observable<Client> {
+    return this.http.get<Client>(this.clientUrl(id));
+  }
+
+  createClient(data: ClientInput): Observable<Client> {
+    return this.http.post<Client>('/api/clients', data);
+  }
+
+  updateClient(id: string, changes: ClientInput): Observable<Client> {
+    return this.http.patch<Client>(this.clientUrl(id), changes);
+  }
+
+  closeClient(id: string, reason: string): Observable<Client> {
+    return this.http.post<Client>(`${this.clientUrl(id)}/close`, { reason });
+  }
+
+  reopenClient(id: string): Observable<Client> {
+    return this.http.post<Client>(`${this.clientUrl(id)}/reopen`, {});
+  }
+
+  sessions(clientId: string, page = 1): Observable<ItemList<TherapySession>> {
+    return this.http.get<ItemList<TherapySession>>(`${this.clientUrl(clientId)}/sessions`, {
+      params: { page, page_size: 25 },
+    });
+  }
+
+  private clientUrl(id: string): string {
+    return `/api/clients/${encodeURIComponent(id)}`;
   }
 }

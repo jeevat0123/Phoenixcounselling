@@ -128,6 +128,27 @@ async def test_sessions_are_listed_newest_first(uma: Browser, client_id: str) ->
     assert [s["starts_at"][8:10] for s in listed["items"]] == ["03", "02"]
 
 
+async def test_client_rows_show_the_last_and_next_session(
+    uma: Browser, client_id: str, clock: Clock
+) -> None:
+    async def row() -> tuple[str | None, str | None]:
+        item = (await uma.get("/clients")).json()["items"][0]
+        return item["last_session_at"], item["next_session_at"]
+
+    assert await row() == (None, None)
+    for when, attendance in (
+        ("2026-12-01T09:00:00Z", "attended"),
+        ("2026-12-03T09:00:00Z", "attended"),
+        ("2026-12-05T09:00:00Z", "no_show"),
+        ("2026-12-04T09:00:00Z", "scheduled"),
+        ("2026-12-20T09:00:00Z", "scheduled"),
+        ("2026-12-10T09:00:00Z", "scheduled"),
+        ("2026-12-08T09:00:00Z", "cancelled"),
+    ):
+        await new_session(uma, client_id, starts_at=when, attendance=attendance)
+    assert await row() == ("2026-12-03T09:00:00Z", "2026-12-10T09:00:00Z")
+
+
 async def test_session_details_can_change(app: FastAPI, uma: Browser, client_id: str) -> None:
     session = await new_session(uma, client_id)
     path = f"/sessions/{session['id']}"

@@ -3,6 +3,8 @@ import { pendingGuard, signedInGuard, signedOutGuard, temporaryPasswordGuard } f
 import { ChangePasswordPageComponent } from './features/auth/change-password-page.component';
 import { CodePageComponent } from './features/auth/code-page.component';
 import { LoginPageComponent } from './features/auth/login-page.component';
+import { ClientNewPageComponent } from './features/clients/client-new-page.component';
+import { ClientPageComponent } from './features/clients/client-page.component';
 import { ClientsPageComponent } from './features/clients/clients-page.component';
 import { ShellComponent } from './features/shell/shell.component';
 import { TodayPageComponent } from './features/today/today-page.component';
@@ -40,7 +42,16 @@ export const routes: Routes = [
     canActivate: [signedInGuard],
     children: [
       { path: '', title: 'Today · Phoenix Admin', component: TodayPageComponent },
-      { path: 'clients', title: 'Clients · Phoenix Admin', component: ClientsPageComponent },
+      {
+        path: 'clients',
+        component: ClientsPageComponent,
+        // Client names never go into titles or addresses, which the browser keeps in its history.
+        children: [
+          { path: '', title: 'Clients · Phoenix Admin', children: [] },
+          { path: 'new', title: 'New client · Phoenix Admin', component: ClientNewPageComponent },
+          { path: ':id', title: 'Client · Phoenix Admin', component: ClientPageComponent },
+        ],
+      },
       {
         path: 'more',
         title: 'More · Phoenix Admin',
